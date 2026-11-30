@@ -5,9 +5,6 @@ export interface IShowcaseStreamer {
   isPartner: boolean;
   rank: number;
   isTopActive: boolean;
-  notificationsDelivered: number;
-  communitiesReached: number;
-  lastNotifiedAt: string | null;
 };
 
 export interface IShowcaseStats {

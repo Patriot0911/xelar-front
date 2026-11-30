@@ -39,7 +39,17 @@ test.describe('Welcome · streamers strip', () => {
     const top = strip(page).locator('a[data-top="true"]:not([tabindex="-1"])');
     await expect(top).toHaveCount(1);
     await expect(top).toContainText(showcase.streamers[0].displayName);
-    await expect(top).toContainText('Top');
+    await expect(top).toContainText('Top active');
+  });
+
+  test('shows the nickname, not per-streamer statistics', async ({ page }) => {
+    const streamer = showcase.streamers[1];
+    const card = strip(page).getByRole('link', { name: `${streamer.displayName} on Twitch` });
+
+    await expect(card).toContainText(streamer.displayName);
+    await expect(card).toContainText(`@${streamer.twitchLogin}`);
+    // Fixture names/logins contain no digits, so any digit would be a leaked counter.
+    await expect(card).not.toHaveText(/\d/);
   });
 
   test('falls back to initials when there is no avatar', async ({ page }) => {
@@ -85,5 +95,18 @@ test.describe('Welcome · streamers strip · reduced motion', () => {
 
     await expect(lists.nth(1)).toBeHidden();
     expect(await lists.first().locator('..').evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+  });
+
+  // Static row here, so the card is stable enough to hover; transitions are off under reduced motion.
+  test('lights up the hovered card', async ({ page }) => {
+    await page.goto('/');
+    await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });
+    const card = strip(page).getByRole('link', { name: `${showcase.streamers[1].displayName} on Twitch` });
+    const edgeOpacity = () => card.evaluate((el) => getComputedStyle(el, '::before').opacity);
+
+    expect(await edgeOpacity()).toBe('0');
+    await card.hover();
+    await expect.poll(edgeOpacity).toBe('1');
+    await expect(card).toHaveScreenshot('streamer-card-hover.png');
   });
 });

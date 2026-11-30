@@ -10,7 +10,7 @@ import styles from './styles.module.scss';
  * slides by exactly one copy. Pauses on hover / keyboard focus; with `prefers-reduced-motion`
  * (or too few streamers to loop nicely) it becomes a regular, swipeable horizontal row.
  */
-const StreamersMarquee = ({ streamers, activityWindowDays }: IStreamersMarqueeProps) => {
+const StreamersMarquee = ({ streamers }: IStreamersMarqueeProps) => {
   const isAnimated = streamers.length >= STREAMERS_MARQUEE_MIN_ITEMS;
   const style = { '--marquee-duration': `${streamers.length * STREAMERS_MARQUEE_SECONDS_PER_ITEM}s` } as CSSProperties;
 
@@ -18,7 +18,7 @@ const StreamersMarquee = ({ streamers, activityWindowDays }: IStreamersMarqueePr
     <ul className={styles.list} aria-hidden={isClone || undefined} data-clone={isClone}>
       {streamers.map((streamer) => (
         <li key={streamer.twitchLogin} className={styles.item}>
-          <StreamerCard streamer={streamer} activityWindowDays={activityWindowDays} isClone={isClone} />
+          <StreamerCard streamer={streamer} isClone={isClone} />
         </li>
       ))}
     </ul>

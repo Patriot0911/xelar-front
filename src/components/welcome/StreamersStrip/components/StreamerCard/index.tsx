@@ -1,12 +1,15 @@
-import { LuBadgeCheck, LuBell, LuFlame, LuServer } from 'react-icons/lu';
-import { formatCompactNumber, getInitials } from '@/lib/utils';
+import { LuBadgeCheck, LuFlame } from 'react-icons/lu';
+import { getInitials } from '@/lib/utils';
 import { IStreamerCardProps } from './StreamerCard';
 
 import styles from './styles.module.scss';
 
-/** Compact translucent tile in the style of `DiscordGuildCard`: logo, name, one meta row. */
-const StreamerCard = ({ streamer, activityWindowDays, isClone = false }: IStreamerCardProps) => {
-  const { twitchLogin, displayName, profileImageUrl, isPartner, isTopActive, notificationsDelivered, communitiesReached } = streamer;
+/**
+ * Translucent tile in the style of `DiscordGuildCard`: logo on top, the nickname as the focus.
+ * No per-streamer numbers on purpose — the ranking stays server-side. Hover lights up the edge.
+ */
+const StreamerCard = ({ streamer, isClone = false }: IStreamerCardProps) => {
+  const { twitchLogin, displayName, profileImageUrl, isPartner, isTopActive } = streamer;
 
   return (
     <a
@@ -18,33 +21,26 @@ const StreamerCard = ({ streamer, activityWindowDays, isClone = false }: IStream
       tabIndex={isClone ? -1 : undefined}
       aria-label={`${displayName} on Twitch`}
     >
+      <span className={styles.glow} aria-hidden="true" />
+
       <span className={styles.avatar}>
         {profileImageUrl
-          ? <img src={profileImageUrl} alt="" width={44} height={44} loading="lazy" decoding="async" />
+          ? <img src={profileImageUrl} alt="" width={52} height={52} loading="lazy" decoding="async" />
           : <span className={styles.initials}>{getInitials(displayName)}</span>}
+        {isTopActive && (
+          <span className={styles.topPip} title="Most active streamer">
+            <LuFlame size={11} aria-hidden="true" />
+          </span>
+        )}
       </span>
 
       <span className={styles.info}>
         <span className={styles.name}>
           <span className={styles.nameText}>{displayName}</span>
-          {isPartner && <LuBadgeCheck className={styles.partner} size={14} aria-label="Twitch Partner" />}
+          {isPartner && <LuBadgeCheck className={styles.partner} size={16} aria-label="Twitch Partner" />}
         </span>
-
-        <span className={styles.meta}>
-          {isTopActive && (
-            <span className={styles.top}>
-              <LuFlame size={11} aria-hidden="true" />
-              Top
-            </span>
-          )}
-          <span className={styles.metaItem} title={`Alerts delivered in the last ${activityWindowDays} days`}>
-            <LuBell size={11} aria-hidden="true" />
-            {formatCompactNumber(notificationsDelivered)}
-          </span>
-          <span className={styles.metaItem} title="Discord servers reached">
-            <LuServer size={11} aria-hidden="true" />
-            {formatCompactNumber(communitiesReached)}
-          </span>
+        <span className={styles.login}>
+          {isTopActive ? <span className={styles.top}>Top active</span> : `@${twitchLogin}`}
         </span>
       </span>
     </a>

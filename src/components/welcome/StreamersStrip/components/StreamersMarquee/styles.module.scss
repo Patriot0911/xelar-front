@@ -25,7 +25,7 @@ $edge-fade: linear-gradient(to right, transparent, #000 8%, #000 92%, transparen
 .track {
   display: flex;
   width: max-content;
-  padding-block: 4px; // room for the top card glow
+  padding-block: 10px 8px; // room for the hover lift
 
   .viewport:not([data-animated='true']) & {
     margin-inline: auto;

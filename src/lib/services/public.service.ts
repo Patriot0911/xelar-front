@@ -22,9 +22,6 @@ const showcaseSchema = z.object({
     isPartner: z.boolean().catch(false),
     rank: z.number(),
     isTopActive: z.boolean().catch(false),
-    notificationsDelivered: z.number().catch(0),
-    communitiesReached: z.number().catch(0),
-    lastNotifiedAt: z.string().nullable().catch(null),
   })),
   stats: z.object({
     totalStreamers: z.number(),

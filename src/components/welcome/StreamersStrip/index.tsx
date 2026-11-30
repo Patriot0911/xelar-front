@@ -25,7 +25,7 @@ const StreamersStrip = async () => {
         <span className={styles.sep} aria-hidden="true">·</span>
         <span><strong>{formatCompactNumber(stats.communitiesReached)}</strong> Discord servers</span>
       </p>
-      <StreamersMarquee streamers={streamers} activityWindowDays={activityWindowDays} />
+      <StreamersMarquee streamers={streamers} />
     </section>
   );
 }
