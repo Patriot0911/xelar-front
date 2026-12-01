@@ -2,38 +2,57 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { IPortalDropdownProps, TPortalDropdownPlacement } from './PortalDropdown';
 
-interface IPortalDropdownProps {
-  anchorRef: React.RefObject<HTMLElement | null>;
-  isOpen: boolean;
-  children: React.ReactNode;
-}
-
-interface IRect {
-  top: number;
+interface IPosition {
   left: number;
   width: number;
+  placement: TPortalDropdownPlacement;
+  /** `top` when placed below the anchor, `bottom` (from the viewport bottom) when placed above. */
+  top?: number;
+  bottom?: number;
 }
 
-const PortalDropdown = ({ anchorRef, isOpen, children }: IPortalDropdownProps) => {
-  const [rect, setRect] = useState<IRect | null>(null);
+/**
+ * Renders `children` in a portal on `document.body`, fixed under (or above) `anchorRef` while `isOpen`,
+ * tracking scroll / resize. Use it for popovers that must escape `overflow: hidden` / scrolling containers
+ * (modal bodies, tables).
+ */
+const PortalDropdown = ({
+  anchorRef,
+  isOpen,
+  children,
+  contentRef,
+  offset = 6,
+  maxHeight = 260,
+}: IPortalDropdownProps) => {
+  const [position, setPosition] = useState<IPosition | null>(null);
   const frameRef = useRef<number>(0);
 
   useLayoutEffect(() => {
     if (!isOpen) {
-      setRect(null);
+      setPosition(null);
       return;
     }
 
     const measure = () => {
       if (!anchorRef.current) return;
       const r = anchorRef.current.getBoundingClientRect();
-      setRect({ top: r.bottom + 4, left: r.left, width: r.width });
+      const viewportHeight = window.innerHeight;
+      const spaceBelow = viewportHeight - r.bottom - offset;
+      const spaceAbove = r.top - offset;
+      const openUp = spaceBelow < maxHeight && spaceAbove > spaceBelow;
+
+      setPosition(
+        openUp
+          ? { placement: 'top', bottom: viewportHeight - r.top + offset, left: r.left, width: r.width }
+          : { placement: 'bottom', top: r.bottom + offset, left: r.left, width: r.width },
+      );
     };
 
     measure();
 
-    // Re-measure on scroll / resize so position stays in sync
+    // Re-measure on scroll (any scroll container, hence capture) / resize so the position stays in sync
     const onUpdate = () => {
       cancelAnimationFrame(frameRef.current);
       frameRef.current = requestAnimationFrame(measure);
@@ -47,17 +66,20 @@ const PortalDropdown = ({ anchorRef, isOpen, children }: IPortalDropdownProps) =
       window.removeEventListener('resize', onUpdate);
       cancelAnimationFrame(frameRef.current);
     };
-  }, [isOpen, anchorRef]);
+  }, [isOpen, anchorRef, offset, maxHeight]);
 
-  if (!isOpen || !rect || typeof window === 'undefined') return null;
+  if (!isOpen || !position || typeof window === 'undefined') return null;
 
   return createPortal(
     <div
+      ref={contentRef}
+      data-placement={position.placement}
       style={{
         position: 'fixed',
-        top: rect.top,
-        left: rect.left,
-        width: rect.width,
+        top: position.top,
+        bottom: position.bottom,
+        left: position.left,
+        width: position.width,
         zIndex: 9999,
       }}
     >

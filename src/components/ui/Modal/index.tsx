@@ -1,11 +1,12 @@
 'use client';
 
-import { AnimatePresence, motion, } from 'framer-motion';
+import { useEffect, useId } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { createPortal } from 'react-dom';
-import type { IModalProps } from './Modal';
-import { useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import Loading from '../Loading';
+import type { IModalProps } from './Modal';
+import { ModalTitleIdContext } from './context';
 
 import ModalHeader from './components/ModalHeader';
 import ModalBody from './components/ModalBody';
@@ -23,7 +24,9 @@ const modalVariants = {
   visible: { opacity: 1, y: 0, scale: 1 },
 };
 
-const Modal = ({ children, isOpen, isLoading, className, onClose, }: IModalProps) => {
+const Modal = ({ children, isOpen, isLoading, size = 'md', className, onClose }: IModalProps) => {
+  const titleId = useId();
+
   useEffect(() => {
     if (!isOpen) return;
 
@@ -45,6 +48,7 @@ const Modal = ({ children, isOpen, isLoading, className, onClose, }: IModalProps
   }
 
   return createPortal(
+    <MotionConfig reducedMotion="user">
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -59,7 +63,8 @@ const Modal = ({ children, isOpen, isLoading, className, onClose, }: IModalProps
           <motion.div
             role="dialog"
             aria-modal="true"
-            className={cn(styles.modal, className)}
+            aria-labelledby={titleId}
+            className={cn(styles.modal, styles[size], className)}
             variants={modalVariants}
             initial='hidden'
             animate='visible'
@@ -67,7 +72,9 @@ const Modal = ({ children, isOpen, isLoading, className, onClose, }: IModalProps
             transition={{ duration: 0.2, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
           >
-            {children}
+            <ModalTitleIdContext.Provider value={titleId}>
+              {children}
+            </ModalTitleIdContext.Provider>
             <motion.div
               className={
                 cn(
@@ -84,7 +91,8 @@ const Modal = ({ children, isOpen, isLoading, className, onClose, }: IModalProps
           </motion.div>
           </motion.div>
       )}
-    </AnimatePresence>,
+    </AnimatePresence>
+    </MotionConfig>,
     document.body
   );
 }

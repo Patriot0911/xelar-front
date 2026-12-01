@@ -6,13 +6,14 @@ const ConfirmModal = ({
   title,
   description,
   confirmLabel = 'Confirm',
-  confirmVariant,
+  confirmVariant = 'neon',
   onCancel,
   onConfirm,
   ...props
 }: IConfirmModalProps) => {
   return (
     <Modal
+      size="sm"
       {...props}
     >
       <Modal.ModalHeader
@@ -21,11 +22,10 @@ const ConfirmModal = ({
         description={description}
       />
       <Modal.ModalFooter>
-        <Button type='submit' variant='secondary' onClick={onCancel}>
+        <Button variant="secondary" onClick={onCancel}>
           Cancel
         </Button>
         <Button
-          type='submit'
           variant={confirmVariant}
           onClick={onConfirm}
           isLoading={props.isLoading}

@@ -19,6 +19,8 @@ const DeleteTwitchApp = ({ isOpen, appId, onClose, }: IDeleteTwitchAppProps) => 
   return (
     <ConfirmModal
       title={'Delete Twitch App'}
+      confirmLabel="Delete app"
+      confirmVariant="danger"
       isLoading={deleteTwitchAppMutation.isPending}
       description={'Are you sure you want to delete twitch app? All created notifications and subscriptions will be deleted as well.'}
       isOpen={isOpen}

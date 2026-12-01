@@ -37,6 +37,8 @@ const Select = <O extends ISelectOption<string, string>>({
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState('');
   const ref = useRef<HTMLDivElement>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
   const hasValue = Boolean(value);
   const selectedOption = options.find((o) => o.value === value);
   const hasError = Boolean(error);
@@ -44,7 +46,8 @@ const Select = <O extends ISelectOption<string, string>>({
 
   const close = () => setIsOpen(false);
 
-  useOnClickOutside(ref, close);
+  // The options list is portaled out of `ref`, so it has to be listed separately.
+  useOnClickOutside([ref, areaRef], close);
 
   useEffect(() => {
     if (!isOpen) setSearch('');
@@ -68,6 +71,8 @@ const Select = <O extends ISelectOption<string, string>>({
         searchable: Boolean(searchable),
         search,
         setSearch,
+        anchorRef,
+        areaRef,
       }}
     >
       <div className={cn(styles.controller, className)} ref={ref}>
@@ -79,6 +84,7 @@ const Select = <O extends ISelectOption<string, string>>({
         )}
 
         <div
+          ref={anchorRef}
           className={cn(
             styles['controller-select'],
             touched && !hasError && styles['controller-select__touched'],

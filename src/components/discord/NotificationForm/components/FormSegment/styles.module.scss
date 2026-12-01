@@ -15,16 +15,31 @@
   gap: 2px;
 }
 
+// Same group heading as the detail pages (UserDetails): display font + neon dot
 .title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  font-family: var(--font-body);
+  font-family: var(--font-display);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--ink-0);
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--neon);
+    box-shadow: 0 0 8px var(--neon-glow);
+  }
 }
 
 .description {
   margin: 0;
+  padding-left: 14px; // under the title text, past the dot
   font-size: 12px;
   line-height: 1.4;
   color: var(--ink-2);

@@ -12,7 +12,8 @@ const ChannelSearchField = ({ guildId }: IChannelSearchFieldProps) => {
   const options = useMemo(
     () => {
       if (!data || data?.length < 1) return [];
-      const sorted = data.sort(
+      // Copy first — `sort` mutates, and `data` is the query cache.
+      const sorted = [...data].sort(
         (dA, dB) => dA.position - dB.position
       );
       const mapped = sorted?.map(

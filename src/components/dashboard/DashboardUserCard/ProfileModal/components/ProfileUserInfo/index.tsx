@@ -18,7 +18,7 @@ const ProfileUserInfo = ({ meData, action }: IProfileUserInfoProps) => {
       </div>
       <div className={styles.meta}>
         <span className={styles.name}>{displayName}</span>
-        <span className={styles['user-balance-wrapepr']}>
+        <span className={styles['user-balance-wrapper']}>
           {(meData?.balance ?? 0).toLocaleString()} credits
         </span>
       </div>

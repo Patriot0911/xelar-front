@@ -4,13 +4,17 @@ import { useController, useFieldArray, useFormContext } from 'react-hook-form';
 import { Path } from 'react-hook-form';
 import { LuPlus, LuTrash2 } from 'react-icons/lu';
 import FormInput from '@/components/ui/FormInput';
+import Switch from '@/components/ui/Switch';
+import Checkbox from '@/components/ui/Checkbox';
+import Button from '@/components/ui/buttons/Button';
+import IconButton from '@/components/ui/buttons/IconButton';
 import RoleMentionPicker from '../RoleMentionPicker';
 import MentionEditor from './MentionEditor';
 import type { TNotificationFormBase } from '../../notification-form.scheme';
 import styles from './styles.module.scss';
 
 const ColorField = () => {
-  const { control, register } = useFormContext<TNotificationFormBase>();
+  const { control } = useFormContext<TNotificationFormBase>();
   const { field: colorField }   = useController({ control, name: 'embedColor' });
   const { field: enabledField } = useController({ control, name: 'embedColorEnabled' });
 
@@ -18,14 +22,12 @@ const ColorField = () => {
     <div className={styles.colorField}>
       <div className={styles.colorLabelRow}>
         <span className={styles.colorLabelText}>Color</span>
-        <label className={styles.colorToggle}>
-          <input
-            type="checkbox"
-            checked={!!enabledField.value}
-            onChange={(e) => enabledField.onChange(e.target.checked)}
-          />
-          <span>Enable</span>
-        </label>
+        <Switch
+          variant="inline"
+          label="Enable"
+          checked={!!enabledField.value}
+          onChange={enabledField.onChange}
+        />
       </div>
       {enabledField.value ? (
         <div className={styles.colorPickerWrapper}>
@@ -51,7 +53,7 @@ interface IPayloadSectionProps {
 
 /** Message fields: role mentions, content and the optional embed. Rendered inside the "Message" segment. */
 const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps) => {
-  const { control, register, watch } = useFormContext<TNotificationFormBase>();
+  const { control, register, watch, setValue, formState: { isSubmitted } } = useFormContext<TNotificationFormBase>();
   const embedEnabled    = watch('embedEnabled');
   const embedTimestamp  = watch('embedTimestamp');
   const activeType      = notificationType;
@@ -98,12 +100,12 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps) => 
         </div>
       )}
 
-      <div className={styles.embedToggleRow}>
-        <label className={styles.embedToggleLabel}>
-          <input type="checkbox" {...register('embedEnabled')} />
-          <span>Include Embed</span>
-        </label>
-      </div>
+      <Switch
+        label="Include embed"
+        hint="A rich card under the message: title, colour, images, fields."
+        checked={!!embedEnabled}
+        onChange={(checked) => setValue('embedEnabled', checked, { shouldValidate: isSubmitted, shouldDirty: true })}
+      />
 
       {embedEnabled && (
         <div className={styles.embedForm}>
@@ -210,10 +212,12 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps) => 
           </div>
 
           <div className={styles.embedToggleRow}>
-            <label className={styles.embedToggleLabel}>
-              <input type="checkbox" {...register('embedTimestamp')} />
-              <span>Timestamp</span>
-            </label>
+            <Switch
+              variant="inline"
+              label="Timestamp"
+              checked={!!embedTimestamp}
+              onChange={(checked) => setValue('embedTimestamp', checked, { shouldDirty: true })}
+            />
             {embedTimestamp && (
               <span className={styles.timestampHint}>Uses stream start time — <code>{'${startedAt}'}</code></span>
             )}
@@ -223,14 +227,14 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps) => 
             <div className={styles.fieldsSectionHeader}>
               <span className={styles.fieldsSectionTitle}>Fields</span>
               {fields.length < 25 && (
-                <button
-                  type="button"
-                  className={styles.addFieldButton}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={<LuPlus size={13} />}
                   onClick={() => append({ name: '', value: '', inline: false })}
                 >
-                  <LuPlus size={12} />
-                  Add Field
-                </button>
+                  Add field
+                </Button>
               )}
             </div>
 
@@ -255,21 +259,18 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps) => 
                   />
                 </div>
                 <div className={styles.fieldActions}>
-                  <label className={styles.inlineLabel}>
-                    <input
-                      type="checkbox"
-                      {...register(`embedFields.${idx}.inline` as Path<TNotificationFormBase>)}
-                    />
-                    <span>Inline</span>
-                  </label>
-                  <button
-                    type="button"
-                    className={styles.removeFieldButton}
+                  <Checkbox
+                    label="Inline"
+                    className={styles.inlineCheckbox}
+                    {...register(`embedFields.${idx}.inline` as Path<TNotificationFormBase>)}
+                  />
+                  <IconButton
+                    icon={<LuTrash2 size={13} />}
+                    label="Remove field"
+                    variant="danger"
+                    size="sm"
                     onClick={() => remove(idx)}
-                    aria-label="Remove field"
-                  >
-                    <LuTrash2 size={13} />
-                  </button>
+                  />
                 </div>
               </div>
             ))}

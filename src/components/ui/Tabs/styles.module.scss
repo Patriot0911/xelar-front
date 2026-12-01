@@ -29,11 +29,32 @@
   &:hover {
     color: var(--ink-0);
   }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+}
+
+.tabIcon {
+  display: inline-flex;
+}
+
+.fullWidth {
+  width: 100%;
+
+  .tab {
+    flex: 1;
+  }
 }
 
 .tabActive {
   background: var(--surface-3);
   color: var(--ink-0);
+
+  .tabIcon {
+    color: var(--neon);
+  }
 
   .tabCount {
     background: var(--accent);

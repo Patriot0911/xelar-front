@@ -105,6 +105,8 @@ const TwitchSubscriptionsTable = () => {
     <>
       <ConfirmModal
         title="Delete Subscription"
+        confirmLabel="Delete subscription"
+        confirmVariant="danger"
         description="This will remove the local subscription record and revoke it on Twitch. All linked notifications will be deleted as well."
         isOpen={isConfirmOpen}
         isLoading={deleteMutation.isPending}

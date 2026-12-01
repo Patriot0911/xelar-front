@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
   overflow: hidden;
 }
 
@@ -13,14 +13,14 @@
   align-items: center;
   justify-content: space-between;
   padding: 7px 12px;
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--surface);
   border: none;
   cursor: pointer;
   width: 100%;
   text-align: left;
   transition: background 0.15s;
 
-  &:hover { background: rgba(255, 255, 255, 0.04); }
+  &:hover { background: var(--surface-2); }
   &:disabled { cursor: default; opacity: 0.6; }
 }
 
@@ -42,7 +42,7 @@
 .badge {
   font-family: var(--font-mono);
   font-size: 10px;
-  color: var(--ink-3);
+  color: var(--ink-2);
   background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: 4px;
@@ -50,7 +50,7 @@
 }
 
 .chevron {
-  color: var(--ink-3);
+  color: var(--ink-2);
   transition: transform 0.2s;
   flex-shrink: 0;
 }
@@ -72,8 +72,8 @@
   flex-direction: column;
   gap: 1px;
   padding: 6px;
-  background: rgba(0, 0, 0, 0.15);
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  background: var(--glass-tint);
+  border-top: 1px solid var(--line);
   max-height: 200px;
   overflow-y: auto;
 
@@ -123,13 +123,13 @@
 .tag {
   font-family: var(--font-mono);
   font-size: 10px;
-  color: var(--ink-3);
+  color: var(--ink-2);
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .copied {
-  color: #4ade80;
+  color: var(--status-ok);
   flex-shrink: 0;
 }
 
@@ -137,14 +137,14 @@
 
 .empty {
   font-size: 12px;
-  color: var(--ink-3);
+  color: var(--ink-2);
   padding: 6px 8px;
 }
 
 .hint {
   font-size: 11px;
-  color: var(--ink-3);
+  color: var(--ink-2);
   padding: 4px 8px 2px;
   margin: 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
+  border-top: 1px solid var(--line);
 }

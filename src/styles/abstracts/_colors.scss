@@ -40,6 +40,12 @@
   --neon-soft:     rgba(192, 132, 252, 0.14);
   --neon-glow:     rgba(192, 132, 252, 0.38);
   --neon-gradient: linear-gradient(135deg, var(--neon) 0%, var(--accent) 55%, var(--accent-2) 100%);
+  // Deeper version of the same gradient for *filled* CTAs that carry white text (`Button neon`):
+  // white on it is ≥ 4.5:1 at every stop (the bright --neon-gradient gives 2.6–3.5:1). Keep --neon-gradient
+  // for decorative marks (tab underline, checked checkbox / switch) where brightness matters more than text contrast.
+  --neon-gradient-cta: linear-gradient(135deg, #9556E0 0%, #7043D4 55%, #4659CF 100%);
+  // Calmer filled button (`Button primary`): the violet→blue tail of the CTA gradient, white text ≥ 5.8:1.
+  --accent-gradient-cta: linear-gradient(135deg, #7043D4 0%, #4659CF 100%);
 
   // Neon indigo — the cooler, deeper counterpart to the lilac neon (sits between --accent-2 and --accent).
   // Marks actions that lead *out* of the app (invite the bot, open a provider console), so they read as
@@ -48,6 +54,21 @@
   --neon-indigo-ink:  #DCDBFF;
   --neon-indigo-soft: rgba(127, 124, 255, 0.12);
   --neon-indigo-glow: rgba(127, 124, 255, 0.32);
+
+  // Glass — translucent controls over panels / modals (SearchInput, ActionsMenu trigger, form fields).
+  // The tint stays ≥ 50 % so text on it keeps its contrast whatever is underneath.
+  --glass-tint:      color-mix(in srgb, var(--bg-0) 55%, transparent);
+  --glass-tint-deep: color-mix(in srgb, var(--bg-0) 75%, transparent);
+  --glass-line:      rgba(255, 255, 255, 0.14);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  // Raised surfaces: popovers / dropdown lists and the modal shell
+  --surface-popover: rgba(14, 17, 40, 0.96);
+  --surface-raised:  var(--card);
+
+  // Focus — one ring for every control (fields, tabs, switches, buttons)
+  --focus-ring:   0 0 0 3px var(--neon-soft);
+  --focus-border: color-mix(in srgb, var(--neon) 50%, transparent);
 
   // Service colors
   --twitch:       #A371F7;
@@ -58,7 +79,10 @@
   --status-ok:    #5DD39E;
   --status-warn:  #F2C94C;
   --status-error: #FF6B95;
-  --status-error-2: #ff2929;
+  // Danger tints — destructive buttons, invalid fields, danger menu items. Derive other alphas the same way.
+  --danger-soft:   color-mix(in srgb, var(--status-error) 12%, transparent);
+  --danger-ring:   color-mix(in srgb, var(--status-error) 45%, transparent);
+  --danger-glow:   color-mix(in srgb, var(--status-error) 22%, transparent);
 
   // Service colors (extended)
   --telegram:     #29B6F6;

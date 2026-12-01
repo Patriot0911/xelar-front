@@ -48,8 +48,9 @@ const EditValuesForm = <TForm extends FieldValues, TResult = TForm>({
         <button type="submit" hidden aria-hidden tabIndex={-1} />
       </Modal.ModalBody>
       <Modal.ModalFooter>
-        <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+        <Button variant="secondary" onClick={onCancel}>Cancel</Button>
         <Button
+          variant="neon"
           onClick={submit}
           isLoading={isLoading}
           disabled={!formState.isValid || !formState.isDirty}

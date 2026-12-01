@@ -11,20 +11,21 @@
   align-items: center;
   gap: 14px;
   padding: 14px 16px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.025);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--glass-highlight);
 }
 
 .serviceIcon {
   width: 36px;
   height: 36px;
-  border-radius: 8px;
-  background: rgba(88, 101, 242, 0.15);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--discord) 15%, transparent);
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  color: #7289da;
+  color: var(--discord);
 }
 
 .discordLogo {

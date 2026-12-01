@@ -59,8 +59,7 @@ const ServicesTab = () => {
           </Button>
         ) : (
           <Button
-            variant="secondary"
-            size="sm"
+            variant="neon-external"
             leftIcon={<LuLink size={12} />}
             isLoading={startOAuthMutation.isPending}
             onClick={handleLinkDiscord}
@@ -108,8 +107,7 @@ const ServicesTab = () => {
           </>
         ) : (
           <Button
-            variant="secondary"
-            size="sm"
+            variant="neon-external"
             leftIcon={<LuLink size={12} />}
             isLoading={startOAuthMutation.isPending}
             onClick={handleLinkTwitch}

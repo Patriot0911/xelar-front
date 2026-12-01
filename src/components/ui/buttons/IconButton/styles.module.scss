@@ -16,7 +16,7 @@
   }
 
   &:focus-visible {
-    outline: 2px solid var(--accent-glow);
+    outline: 2px solid var(--focus-border);
     outline-offset: 2px;
   }
 }
@@ -43,6 +43,6 @@
 }
 
 .danger:hover:not(:disabled) {
-  background: rgba(255, 107, 149, 0.1);
+  background: var(--danger-soft);
   color: var(--status-error);
 }

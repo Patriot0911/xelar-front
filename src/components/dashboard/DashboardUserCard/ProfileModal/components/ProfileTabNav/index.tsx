@@ -1,29 +1,25 @@
-import { cn } from '@/lib/utils';
+import SectionTabs from '@/components/ui/SectionTabs';
+import { ISectionTabItem } from '@/components/ui/SectionTabs/SectionTabs';
 import { IProfileTabNavProps, ProfileModalTab } from '../../ProfileModal';
+
 import styles from './styles.module.scss';
 
-const TABS: { key: ProfileModalTab; label: string }[] = [
+const TABS: ISectionTabItem<ProfileModalTab>[] = [
   { key: 'profile', label: 'Profile' },
   { key: 'sessions', label: 'Sessions' },
   { key: 'services', label: 'Services' },
 ];
 
-const ProfileTabNav = ({ activeTab, onTabChange }: IProfileTabNavProps) => {
-  return (
-    <nav className={styles.nav} aria-label="Profile sections">
-      {TABS.map(({ key, label }) => (
-        <button
-          key={key}
-          type="button"
-          className={cn(styles.tab, activeTab === key && styles.tabActive)}
-          onClick={() => onTabChange(key)}
-          aria-current={activeTab === key ? 'page' : undefined}
-        >
-          {label}
-        </button>
-      ))}
-    </nav>
-  );
-};
+/** Section switch of the profile modal — the same neon-underline tabs as the detail pages. */
+const ProfileTabNav = ({ activeTab, onTabChange }: IProfileTabNavProps) => (
+  <div className={styles.nav}>
+    <SectionTabs<ProfileModalTab>
+      items={TABS}
+      value={activeTab}
+      onChange={onTabChange}
+      label="Profile sections"
+    />
+  </div>
+);
 
 export default ProfileTabNav;

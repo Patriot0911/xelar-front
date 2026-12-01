@@ -1,28 +1,30 @@
+@use '../../../styles/abstracts/field';
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .permsGrid {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 6px;
-  border-radius: var(--radius-md);
-  background: rgba(0, 0, 0, 0.20);
-  border: 1px solid var(--line);
+  gap: 2px;
+  padding: 4px;
+  @include field.surface;
 }
-
 
 .fieldLabel {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink-2);
+  @include field.label;
 }
+
 .fieldCount {
   font-family: var(--font-mono);
   font-size: 10px;
-  color: var(--accent);
+  color: var(--neon);
   letter-spacing: 0.06em;
   text-transform: none;
   font-weight: 400;

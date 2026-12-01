@@ -1,14 +1,20 @@
+import { useModalTitleId } from '../../context';
 import { IModalHeaderProps } from './ModalHeader';
 
 import styles from './styles.module.scss';
 
-const ModalHeader = ({ category, description, title, }: IModalHeaderProps) => {
+const ModalHeader = ({ category, description, title }: IModalHeaderProps) => {
+  const titleId = useModalTitleId();
+
   return (
     <header className={styles.header}>
-      <div className={styles.headerEyebrow}>{category}</div>
-      <span className={styles.headerTitle}>
+      <div className={styles.headerEyebrow}>
+        <span className={styles.headerEyebrowDot} aria-hidden />
+        {category}
+      </div>
+      <h2 id={titleId} className={styles.headerTitle}>
         {title}
-      </span>
+      </h2>
       {description && (
         <p className={styles.headerSub}>
           {description}

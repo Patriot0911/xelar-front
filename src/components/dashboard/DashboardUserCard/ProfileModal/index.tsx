@@ -34,7 +34,7 @@ const ProfileModal = ({ onClose, ...props }: IProfileModalProps) => {
 
   return (
     <>
-      <Modal {...props} onClose={handleClose} className={styles.modal}>
+      <Modal {...props} onClose={handleClose} size="md">
         <ProfileUserInfo
           meData={meData}
           action={

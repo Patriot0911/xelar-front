@@ -6,6 +6,7 @@ export interface IConfirmModalProps extends IModalBaseProps {
   title: string;
   isLoading?: boolean;
   confirmLabel?: string;
+  /** `neon` (default) for a regular confirm; `danger` for anything destructive — and give it a verb label. */
   confirmVariant?: ButtonVariant;
   onConfirm: () => void;
   onCancel: () => void;

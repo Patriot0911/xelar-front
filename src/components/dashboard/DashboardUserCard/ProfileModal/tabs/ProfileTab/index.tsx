@@ -5,6 +5,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LuEye, LuEyeOff } from 'react-icons/lu';
 import FormInput from '@/components/ui/FormInput';
+import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/buttons/Button';
 import useMeQuery from '@/hooks/queries/auth/useMeQuery';
 import useUpdateProfileMutation from '@/hooks/mutations/auth/useUpdateProfileMutation';
@@ -70,15 +71,16 @@ const ProfileTab = () => {
           hideErrorMessage
         />
       </div>
-      <footer className={styles.footer}>
+      <Modal.ModalFooter>
         <Button
+          variant="neon"
           onClick={methods.handleSubmit(submitHandler)}
           isLoading={updateProfileMutation.isPending}
           disabled={updateProfileMutation.isPending || updateProfileMutation.isSuccess}
         >
           Save Changes
         </Button>
-      </footer>
+      </Modal.ModalFooter>
     </FormProvider>
   );
 };

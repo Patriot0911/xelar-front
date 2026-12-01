@@ -25,7 +25,6 @@ import {
 import { addNotificationSchema, TAddNotificationForm } from './add-notification.scheme';
 import type { IAddNotificationModalProps } from './AddNotificationModal';
 
-import styles from './styles.module.scss';
 
 const DEFAULT_VALUES: TAddNotificationForm = {
   ...NOTIFICATION_FORM_BASE_DEFAULTS,
@@ -154,7 +153,7 @@ const AddNotificationModal = ({ guildId, isOpen, onClose, template = null, onCre
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} isLoading={isPending}>
+    <Modal isOpen={isOpen} onClose={onClose} isLoading={isPending} size="lg">
       <Modal.ModalHeader
         category="Notifications · Discord · Server"
         title={isDuplicate ? 'Duplicate Notification' : 'Add Notification'}
@@ -166,7 +165,7 @@ const AddNotificationModal = ({ guildId, isOpen, onClose, template = null, onCre
       />
 
       <FormProvider {...methods}>
-        <Modal.ModalBody className={styles.scrollableBody}>
+        <Modal.ModalBody scrollable>
           <NotificationForm>
             <NotificationForm.Streamer initialChannel={initialChannel} />
             <NotificationForm.Delivery
@@ -186,6 +185,7 @@ const AddNotificationModal = ({ guildId, isOpen, onClose, template = null, onCre
           </Button>
           <Button
             type="button"
+            variant="neon"
             onClick={methods.handleSubmit(handleSubmit)}
             disabled={isPending || isSuccess}
             isLoading={isPending}

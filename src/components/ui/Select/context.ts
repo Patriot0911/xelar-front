@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { RefObject, createContext, useContext } from 'react';
 
 export interface ISelectOption<T = string, K = string> {
   value: T;
@@ -18,6 +18,10 @@ export interface ISelectContext<O extends ISelectOption<T, K>, T = string, K = s
   searchable: boolean;
   search: string;
   setSearch: (value: string) => void;
+  /** The field box — the options list is aligned to it. */
+  anchorRef: RefObject<HTMLDivElement | null>;
+  /** The options list in its portal — counted as "inside" for click-outside. */
+  areaRef: RefObject<HTMLDivElement | null>;
 }
 
 export const SelectContext = createContext<ISelectContext<ISelectOption<any, any>> | null>(null);

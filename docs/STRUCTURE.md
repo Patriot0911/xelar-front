@@ -206,9 +206,10 @@ Never thrown or toasted: `unauthorized` (api-client refreshes or logs out), `can
 
 - `src/styles/global.scss` loads `abstracts/` (tokens, typography, radii), `base/_reset.scss` and Tailwind, and sets body background/colour/font.
 - **Design tokens** are CSS custom properties on `:root`:
-  - `abstracts/_colors.scss` — backgrounds `--bg-0…4`, `--panel`, `--card`, surfaces `--surface…-3`, text `--ink-0` (brightest) … `--ink-3` (dimmest), borders `--line`, `--line-strong`, accent `--accent`, `--accent-2`, `--accent-soft/-softer/-glow/-ink`, brand `--twitch`, `--discord`, `--telegram`, `--youtube`, status `--status-ok/-warn/-error`.
+  - `abstracts/_colors.scss` — backgrounds `--bg-0…4`, `--panel`, `--card`, surfaces `--surface…-3`, text `--ink-0` (brightest) … `--ink-3` (dimmest), borders `--line`, `--line-strong`, accent `--accent`, `--accent-2`, `--accent-soft/-softer/-glow/-ink`, neon `--neon`, `--neon-soft/-glow/-gradient`, `--neon-gradient-cta` / `--accent-gradient-cta` (filled buttons with white text), neon indigo `--neon-indigo*`, glass `--glass-tint/-tint-deep/-line/-highlight`, raised surfaces `--surface-popover`, `--surface-raised`, focus `--focus-ring`, `--focus-border`, brand `--twitch`, `--discord`, `--telegram`, `--youtube`, status `--status-ok/-warn/-error`, danger tints `--danger-soft/-ring/-glow`.
+  - `abstracts/_field.scss` — SCSS mixins for form fields (`surface`, `hover`, `focus`, `error`, `disabled`, `label`, `placeholder`, `optional-flag`, `popover`, `option`…); `@use` it with a relative path.
   - `abstracts/_typography.scss` — `--font-display` (Space Grotesk), `--font-body` (DM Sans), `--font-mono` (JetBrains Mono), text sizes, weights.
-  - `abstracts/_variables.scss` — radii `--radius-sm/md/lg/xl/full`.
+  - `abstracts/_variables.scss` — radii `--radius-sm/md/lg/xl/full`, control heights `--control-height-sm` (38, toolbars / buttons) and `--control-height-md` (40, form fields).
 - The theme is **dark only**.
 - Breakpoints (`abstracts/_breakpoints.scss`): `sm 576`, `md 768`, `lg 992`, `xl 1200`. A `mq($key)` mixin exists; most modules use plain `@media (max-width: …)` with the same numbers.
 - Recurring visual motifs: mono uppercase "eyebrow" labels with a glowing accent dot, accent gradient `linear-gradient(135deg, var(--accent), var(--accent-2))` for highlighted text and primary actions, blurred aura backgrounds (`AuthBgEffects`, `DashboardBgEffects`).

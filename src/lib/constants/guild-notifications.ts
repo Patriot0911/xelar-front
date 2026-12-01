@@ -20,7 +20,7 @@ export type TNotificationFormSegment = 'status' | 'streamer' | 'streamerLocked' 
 export const NOTIFICATION_FORM_SEGMENTS: Record<TNotificationFormSegment, { title: string; description: string }> = {
   status: {
     title: 'Status',
-    description: 'Pause the alert without deleting it.',
+    description: 'Whether the alert is active — turn it off to pause it without deleting.',
   },
   streamer: {
     title: 'Streamer',

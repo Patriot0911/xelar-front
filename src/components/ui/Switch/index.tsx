@@ -1,18 +1,19 @@
 'use client';
 
+import { cn } from '@/lib/utils';
 import { ISwitchProps } from './Switch';
 
 import styles from './styles.module.scss';
 
-const Switch = ({ checked, onChange, label, hint, disabled }: ISwitchProps) => {
+const Switch = ({ checked, onChange, label, hint, disabled, variant = 'row', className }: ISwitchProps) => {
   return (
-    <label className={`${styles.switchRow} ${disabled ? styles.switchRowDisabled : ''}`}>
+    <label className={cn(styles.switchRow, styles[variant], disabled && styles.switchRowDisabled, className)}>
       <button
         type="button"
         role="switch"
         aria-checked={checked}
         disabled={disabled}
-        className={`${styles.switchTrack} ${checked ? styles.switchTrackChecked : ''}`}
+        className={cn(styles.switchTrack, checked && styles.switchTrackChecked)}
         onClick={() => onChange(!checked)}
       >
         <span className={styles.switchThumb} />

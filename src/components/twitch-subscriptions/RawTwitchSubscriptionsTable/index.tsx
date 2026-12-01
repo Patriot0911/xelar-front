@@ -139,6 +139,8 @@ const RawTwitchSubscriptionsTable = () => {
     <>
       <ConfirmModal
         title="Revoke Twitch Subscription"
+        confirmLabel="Revoke"
+        confirmVariant="danger"
         description={deleteDescription}
         isOpen={isConfirmOpen}
         isLoading={deleteMutation.isPending}

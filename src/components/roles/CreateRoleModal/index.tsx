@@ -134,8 +134,7 @@ const CreateRoleModal = ({ role, ...props }: ICreateRoleModalProps) => {
           Cancel
         </Button>
         <Button
-          type="submit"
-          className={styles.btnPrimary}
+          variant="neon"
           onClick={methods.handleSubmit(submitHandler)}
           disabled={!methods.formState.isValid || createMutation.isSuccess || editMutation.isSuccess}
           isLoading={isPending}

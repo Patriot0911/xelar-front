@@ -4,6 +4,7 @@ import { LuClock, LuTrash2 } from 'react-icons/lu';
 import useSessionsQuery from '@/hooks/queries/auth/useSessionsQuery';
 import useRevokeSessionMutation from '@/hooks/mutations/auth/useRevokeSessionMutation';
 import Button from '@/components/ui/buttons/Button';
+import Loading from '@/components/ui/Loading';
 import styles from './styles.module.scss';
 
 const formatDate = (dateStr: string) =>
@@ -20,7 +21,7 @@ const SessionsTab = () => {
   const revokeSessionMutation = useRevokeSessionMutation();
 
   if (isLoading) {
-    return <div className={styles.empty}>Loading sessions…</div>;
+    return <Loading type="block" />;
   }
 
   if (!sessions?.length) {

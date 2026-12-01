@@ -19,7 +19,6 @@ import {
 import { editNotificationSchema, TEditNotificationForm } from './edit-notification.scheme';
 import type { IEditNotificationModalProps } from './EditNotificationModal';
 
-import styles from './styles.module.scss';
 
 const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }: IEditNotificationModalProps) => {
   const botMutation = useUpdateDiscordNotificationMutation();
@@ -30,7 +29,8 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
     ...parsePayloadToFormValues(notification.messagePayload),
     channelId: type === 'bot' ? notification.channelId ?? '' : '',
     webhookUrl: '',
-    isDisabled: !!notification.isDisabled,
+    // The form asks "Enabled?" (on = active), the API stores `isDisabled` — inverted both ways.
+    isEnabled: !notification.isDisabled,
     gameFilters: notification.gameFilters ?? [],
   });
 
@@ -41,7 +41,7 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
     defaultValues: buildDefaults(),
   });
 
-  const { field: isDisabledField } = useController({ control: methods.control, name: 'isDisabled' });
+  const { field: isEnabledField } = useController({ control: methods.control, name: 'isEnabled' });
 
   const isPending = botMutation.isPending || webhookMutation.isPending;
   const isSuccess = botMutation.isSuccess  || webhookMutation.isSuccess;
@@ -67,7 +67,7 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
         data: {
           costType:    NotificationCostType.Personal,
           channelId:   data.channelId?.trim() || undefined,
-          isDisabled:  data.isDisabled,
+          isDisabled:  !data.isEnabled,
           gameFilters: data.gameFilters,
           payload,
         },
@@ -78,7 +78,7 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
         data: {
           costType:    NotificationCostType.Personal,
           webhookUrl:  data.webhookUrl?.trim() || undefined,
-          isDisabled:  data.isDisabled,
+          isDisabled:  !data.isEnabled,
           gameFilters: data.gameFilters,
           payload,
         },
@@ -90,7 +90,7 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
   const eventLabel = getTwitchEventLabel(notification.streamerEvent?.event);
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} isLoading={isPending}>
+    <Modal isOpen={isOpen} onClose={onClose} isLoading={isPending} size="lg">
       <Modal.ModalHeader
         category="Notifications · Discord · Server"
         title="Edit Notification"
@@ -98,14 +98,14 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
       />
 
       <FormProvider {...methods}>
-        <Modal.ModalBody className={styles.scrollableBody}>
+        <Modal.ModalBody scrollable>
           <NotificationForm>
             <NotificationForm.Segment {...NOTIFICATION_FORM_SEGMENTS.status}>
               <Switch
-                checked={!!isDisabledField.value}
-                onChange={isDisabledField.onChange}
-                label="Disable notification"
-                hint="Skip this notification without deleting it."
+                checked={!!isEnabledField.value}
+                onChange={isEnabledField.onChange}
+                label="Enabled"
+                hint={isEnabledField.value ? 'Posts when the stream starts.' : 'Paused — nothing is posted until you turn it back on.'}
               />
             </NotificationForm.Segment>
             <NotificationForm.Streamer locked />
@@ -121,6 +121,7 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
           </Button>
           <Button
             type="button"
+            variant="neon"
             onClick={methods.handleSubmit(handleSubmit)}
             disabled={isPending || isSuccess}
             isLoading={isPending}

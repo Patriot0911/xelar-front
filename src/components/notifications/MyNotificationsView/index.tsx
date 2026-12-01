@@ -110,6 +110,8 @@ const MyNotificationsView = () => {
 
       <ConfirmModal
         title="Delete notification"
+        confirmLabel="Delete"
+        confirmVariant="danger"
         description="Are you sure you want to delete this notification? This action cannot be undone."
         isOpen={!!deleteTarget}
         isLoading={deleteBot.isPending || deleteWebhook.isPending}

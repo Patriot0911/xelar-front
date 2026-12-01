@@ -1,3 +1,5 @@
+@use '../../../styles/abstracts/field';
+
 .controller {
   display: flex;
   flex-direction: column;
@@ -12,75 +14,48 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink-2);
+      @include field.label;
     }
     .flag-optional {
-      font-family: var(--font-mono);
-      font-size: 8.5px;
-      letter-spacing: 0.12em;
-      color: var(--ink-1);
-      font-weight: 400;
-      text-transform: none;
-      padding: 1px 8px;
-      border-radius: 2px;
-      background: var(--surface);
-      box-shadow: 0px 0px 1px 1px var(--accent-glow-2);
-      user-select: none;
-      -moz-user-select: none;
-      -webkit-user-select: none;
-      -ms-user-select: none;
+      @include field.optional-flag;
     }
   }
   .controller-select {
-    min-height: 40px;
+    min-height: var(--control-height-md);
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-    background: #08091B;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    padding: 0 12px;
+    @include field.surface;
     font-size: 13px;
     color: var(--ink-0);
     cursor: pointer;
     user-select: none;
     position: relative;
 
-    &:focus-within {
-      &:not(.controller-select__disabled) {
-        border-color: var(--accent);
-        background: #0C0E25;
-        box-shadow: 0 0 0 3px rgba(154, 107, 255, 0.14);
-      }
+    &:hover:not(.controller-select__disabled) {
+      @include field.hover;
     }
 
-    &__touched {
-      border-color: var(--accent);
-      background: #0C0E25;
-      box-shadow: 0 0 0 3px rgba(154, 107, 255, 0.14);
+    &:focus-within:not(.controller-select__disabled) {
+      @include field.focus;
     }
-    &__error {
-      border-color: var(--status-error);
-      box-shadow: 0px 0px 2px 1px var(--status-error-2);
+
+    &__error,
+    &__error:focus-within:not(.controller-select__disabled) {
+      @include field.error;
     }
 
     &__disabled {
-      border-color: transparent;
-      box-shadow: none;
-      background: #131322;
+      @include field.disabled;
+      cursor: default;
       input {
         color: var(--ink-2);
       }
     }
 
     .placeholder {
-      color: var(--ink-3);
-      letter-spacing: 0.04em;
+      @include field.placeholder;
     }
   }
   .hint {

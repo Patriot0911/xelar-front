@@ -102,6 +102,8 @@ const UserHero = ({ user }: IUserHeroProps) => {
 
       <ConfirmModal
         title={`Block ${user.displayName}?`}
+        confirmLabel="Block user"
+        confirmVariant="danger"
         description="The user will be signed out and their notifications will stop until you unblock them."
         isOpen={isBlockConfirmOpen}
         isLoading={statusMutation.isPending}

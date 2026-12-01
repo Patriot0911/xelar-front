@@ -1,5 +1,6 @@
 import { PropsWithChildren } from 'react';
 import { cn } from '@/lib/utils';
+import PortalDropdown from '../../../PortalDropdown';
 import { useSelectContext } from '../../context';
 
 import styles from './styles.module.scss';
@@ -8,15 +9,22 @@ interface ISelectAreaProps extends PropsWithChildren {
   className?: string;
 }
 
-const SelectArea = ({ children, className }: ISelectAreaProps) => {
-  const { isOpen } = useSelectContext();
+// Keep in sync with `max-height` in styles.module.scss — used to decide whether to open upwards.
+const AREA_MAX_HEIGHT = 250;
 
-  if (!isOpen) return null;
+/**
+ * Options list. Rendered through `PortalDropdown`, so a scrolling modal body or an `overflow: hidden`
+ * container can't clip it; it opens upwards when there's no room below the field.
+ */
+const SelectArea = ({ children, className }: ISelectAreaProps) => {
+  const { isOpen, anchorRef, areaRef } = useSelectContext();
 
   return (
-    <div className={cn(styles.area, className)} role="listbox">
-      {children}
-    </div>
+    <PortalDropdown anchorRef={anchorRef} contentRef={areaRef} isOpen={isOpen} maxHeight={AREA_MAX_HEIGHT}>
+      <div className={cn(styles.area, className)} role="listbox">
+        {children}
+      </div>
+    </PortalDropdown>
   );
 };
 

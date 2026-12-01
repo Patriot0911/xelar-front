@@ -14,7 +14,6 @@ import { IEditTwitchAppModalProps } from './EditTwitchAppModal';
 import TwitchAppTypeOption from '../TwitchAppTypeOption';
 import { useEffect, useState } from 'react';
 
-import styles from './styles.module.scss';
 
 const EditTwitchAppModal = ({ appId, ...props }: IEditTwitchAppModalProps) => {
   const [showClientSecret, setShowClientSecret] = useState(false);
@@ -126,12 +125,11 @@ const EditTwitchAppModal = ({ appId, ...props }: IEditTwitchAppModalProps) => {
           />
         </Modal.ModalBody>
         <Modal.ModalFooter>
-          <Button type='submit' variant='secondary' className={styles.btnPrimary} onClick={methods.handleSubmit(submitHandler)}>
+          <Button variant="secondary" onClick={props.onClose}>
             Cancel
           </Button>
           <Button
-            type='submit'
-            className={styles.btnPrimary}
+            variant="neon"
             onClick={methods.handleSubmit(submitHandler)}
             disabled={!methods.formState.isValid || editTwitchAppMutation.isSuccess}
             isLoading={editTwitchAppMutation.isPending}

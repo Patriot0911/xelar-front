@@ -2,14 +2,18 @@
 
 import { SiDiscord } from 'react-icons/si';
 import FormInput from '@/components/ui/FormInput';
-import { cn } from '@/lib/utils';
+import Tabs from '@/components/ui/Tabs';
+import { TabItem } from '@/components/ui/Tabs/Tabs';
 import { NOTIFICATION_FORM_SEGMENTS } from '@/lib/constants/guild-notifications';
 import FormSegment from '../FormSegment';
 import ChannelSearchField from '../ChannelSearchField';
 import type { TNotificationFormBase } from '../../notification-form.scheme';
-import { IDeliverySegmentProps, TWebhookUrlMode } from './DeliverySegment';
+import { IDeliverySegmentProps, TNotificationTargetType, TWebhookUrlMode } from './DeliverySegment';
 
-import styles from './styles.module.scss';
+const TYPE_TABS: TabItem<TNotificationTargetType>[] = [
+  { key: 'bot', label: 'Discord Bot', icon: <SiDiscord size={13} /> },
+  { key: 'webhook', label: 'Webhook' },
+];
 
 const WEBHOOK_URL_COPY: Record<TWebhookUrlMode, { placeholder: string; hint: string }> = {
   required: {
@@ -33,27 +37,13 @@ const DeliverySegment = ({ guildId, type, onTypeChange, webhookUrlMode }: IDeliv
   return (
     <FormSegment segment="delivery" {...NOTIFICATION_FORM_SEGMENTS.delivery}>
       {onTypeChange && (
-        <div className={styles.typeTabs} role="tablist" aria-label="Delivery type">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={type === 'bot'}
-            className={cn(styles.typeTab, type === 'bot' && styles.typeTabActive)}
-            onClick={() => onTypeChange('bot')}
-          >
-            <SiDiscord size={13} />
-            Discord Bot
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={type === 'webhook'}
-            className={cn(styles.typeTab, type === 'webhook' && styles.typeTabActive)}
-            onClick={() => onTypeChange('webhook')}
-          >
-            Webhook
-          </button>
-        </div>
+        <Tabs<TNotificationTargetType>
+          items={TYPE_TABS}
+          value={type}
+          onChange={onTypeChange}
+          label="Delivery type"
+          fullWidth
+        />
       )}
 
       {type === 'bot' ? (

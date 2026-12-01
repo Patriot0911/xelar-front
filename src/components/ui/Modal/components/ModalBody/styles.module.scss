@@ -1,6 +1,15 @@
+@use '../../../../../styles/abstracts/field';
+
 .body {
   display: flex;
   flex-direction: column;
   gap: 14px;
   padding: 18px 24px 10px;
+}
+
+.scrollable {
+  max-height: calc(100vh - 220px);
+  max-height: calc(100dvh - 220px);
+  overflow-y: auto;
+  @include field.popover-scrollbar;
 }

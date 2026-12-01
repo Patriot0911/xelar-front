@@ -163,6 +163,9 @@ Rules:
 - Status colours: `--status-ok` (done/success), `--status-warn`, `--status-error`; accent for "active / in progress".
 - Neon (`--neon`, `--neon-soft`, `--neon-glow`, `--neon-gradient` — a brighter lilac from the accent's violet family, never pink; other alphas via `color-mix(in srgb, var(--neon) N%, transparent)`) marks live / active Discord surfaces and a page's primary call to action (`Button variant="neon"`). Use it sparingly — one neon CTA per view.
 - Neon indigo (`--neon-indigo`, `--neon-indigo-ink`, `--neon-indigo-soft`, `--neon-indigo-glow`) is the deeper, cooler counterpart: actions that lead out of the app (`Button variant="neon-external"` / `ExternalButton`). It is outlined, so it sits next to a lilac CTA without competing with it. List / page action buttons (Add …, Invite …, Load) always use one of the two neon variants, never `primary` / `secondary`.
+- **Deep CTA gradient:** filled buttons with white text use `--neon-gradient-cta` (`neon`) or `--accent-gradient-cta` (`primary`) — white on them is ≥ 4.5:1. The bright `--neon-gradient` is for decorative marks only (tab underline, checked checkbox / switch, avatars).
+- **Controls by action** (buttons, fields, toggles — pages and modals alike): see the variant table in `UI_COMPONENTS.md` → Buttons; fields use the `_field.scss` recipe (glass + neon focus); `Switch` turns a feature on, `Checkbox` picks items, segmented `Tabs fullWidth` makes an exclusive choice inside a form. Focus is always neon (`--focus-border` / `--focus-ring`), never `--accent`.
+- **Modals** are solid raised panels (`Modal`), sized from the `size` template; inside them fields are glass without their own `backdrop-filter` (the overlay already blurs — a nested blur does nothing).
 - Glass surfaces over imagery: dark tint (≈50%) + `backdrop-filter: blur(16–20px) saturate(160%+)` + a 1px inner top highlight. The tint is what keeps text readable; don't drop it below ~45%.
 - Discord images: build URLs with `getGuildIconUrl` / `getGuildBannerUrl`. Entities without a banner get `getSeedGradient(id)` via `HeroBanner` (stable per id — snowflake or UUID — analogous hues, never dark).
 - State via `data-*` attributes or modifier classes: `&[data-active='true']`, `styles[variant]`, `styles[status]`.
@@ -231,13 +234,12 @@ Older code does not always follow the rules above. Don't copy these patterns int
 |---|---|
 | Named exports for some components (`export function UsersTable`, `RolesTable`, `StreamerDetailView`, `AuthWrapper`) | Default export |
 | Props types without `I` prefix (`TabsProps`, `TabItem`, `StatCardProps`, `TableActionCellProps`, `NavItem`, `BadgeProps`) | `I…Props` |
-| Props declared inline in `index.tsx` (`PortalDropdown`, page `IProps`) | `ComponentName.d.ts` |
+| Props declared inline in `index.tsx` (page `IProps`) | `ComponentName.d.ts` |
 | Query keys as `enum` inside service files (`AuthQueryKey`, `DiscordQueryKey`, `TwitchAppsQueryKey`, …) vs `as const` objects in `lib/constants` (`StreamersQueryKey`, `UsersQueryKey`, …) | `as const` object in `lib/constants/<area>.ts` |
 | Child components nested directly in the parent folder (`CreateRoleModal/PermissionToggle/`) or as loose files (`GuildManagementView/GuildLogsSection.tsx`) | `Parent/components/Child/` |
 | Small helper components defined inside a view file (e.g. inline helpers in `StreamerDetailView`; `UserStatusBadge` is the extracted example) | Own folder under `components/` once reused or non-trivial |
 | Some modules use non-existent `--surface-1` (renders transparent) | Tokens from `_colors.scss` (`--surface`, `--surface-2`, `--card`) |
-| `Button` `size` prop has no matching styles (`sm` / `md` / `lg` look the same) | Size via `className` until sizes are implemented |
 | Local `formatDate` helpers (`StreamerDetailView`, `ProfileModal` tabs) | `formatDateTime` / `formatDate` from `lib/utils.ts` |
-| Hard-coded colours in some modules (`#2633c0` in `Button`) | Tokens |
+| Hard-coded colours in some modules (e.g. Discord-blue mention pills in `MentionEditor`, `ActionsMenu` / `SearchInput` glass literals not yet moved to `--glass-*`) | Tokens |
 | Both `next.config.ts` and `next.config.js` exist | One config file |
 | `components/shadcn/*` built with Tailwind classes | `ui/` + SCSS Modules |

@@ -1,14 +1,11 @@
+@use '../../../../../styles/abstracts/field';
+
+// Positioned by PortalDropdown (fixed, in a portal) — the area itself just fills its width.
 .area {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 20;
+  width: 100%;
   padding: 6px;
-  border-radius: var(--radius-sm);
-  background: #0E1224;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  @include field.popover;
+  @include field.popover-scrollbar;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -17,21 +14,12 @@
 
   animation: dropdown-in 0.15s ease;
 
-  &::-webkit-scrollbar {
-    width: 7px;
+  [data-placement='top'] > & {
+    animation-name: dropdown-in-up;
   }
 
-  &::-webkit-scrollbar-track {
-    background: #1e2649;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: rgba(106, 90, 197, 0.514);
-    border-radius: 10px;
-  }
-
-  &::-webkit-scrollbar-thumb:hover {
-    background: rgba(151, 138, 226, 0.514);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
   }
 }
 
@@ -39,6 +27,17 @@
   from {
     opacity: 0;
     transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dropdown-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
   to {
     opacity: 1;

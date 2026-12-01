@@ -20,8 +20,8 @@ A `<button type="button">` with variants and loading state. Extends all native b
 
 | Prop | Type | Default |
 |---|---|---|
-| `variant` | `'primary' \| 'secondary' \| 'ghost' \| 'danger' \| 'success' \| 'neon' \| 'neon-external'` — `neon` is the lilac→violet→blue glowing CTA for a page's / list's main action (Add role, Add app, Add notification, Load); `neon-external` is the outlined indigo neon for actions that leave the app (Invite bot, provider console). Both neon variants carry their own toolbar geometry (`--control-height-sm`, `--radius-sm`, 13px) — don't resize them via `className` | `'primary'` |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` |
+| `variant` | `'primary' \| 'secondary' \| 'ghost' \| 'danger' \| 'neon' \| 'neon-external'` — see the table below. Both neon variants carry their own toolbar geometry (`--control-height-sm`, `--radius-sm`, 13px) and ignore `size` — don't resize them via `className` | `'primary'` |
+| `size` | `'sm'` 30px · `'md'` 38px (= `--control-height-sm`) · `'lg'` 44px | `'md'` |
 | `isLoading` | `boolean` — shows a spinner, disables, sets `aria-busy` | `false` |
 | `leftIcon` / `rightIcon` | `ReactNode` | — |
 
@@ -31,6 +31,18 @@ A `<button type="button">` with variants and loading state. Extends all native b
 </Button>
 ```
 For form submission, `type="submit"` must be passed explicitly.
+
+Which variant for which action (pages and modals alike):
+
+| Action | Variant | Look |
+|---|---|---|
+| Main commit of a view / modal (Save, Create, Add, Load) — one per view | `neon` | filled `--neon-gradient-cta`, white text ≥ 4.5:1 |
+| Action that leaves the app (OAuth connect, invite bot, provider console) | `neon-external` | outlined indigo neon |
+| Cancel / secondary action | `secondary` | glass (`--glass-tint`), neon border on hover |
+| Destructive commit (Delete, Block, Revoke, Unlink, Sign out) | `danger` | outlined, error tone (`--danger-*`) |
+| Inline utility with text (Add field, Keep) | `ghost` (usually `size="sm"`) | frameless until hovered |
+| Calm filled action where neon would be too loud (auth submit) | `primary` | `--accent-gradient-cta` |
+| Icon-only utility (remove, clear, show secret) | `IconButton` (`danger` for removal) | — |
 
 ### `LinkButton`
 Navigation that looks like a button. Internal `href` → `next/link`; `http(s)://` → `<a target="_blank" rel="noreferrer">`. Extends anchor attributes.
@@ -68,7 +80,7 @@ Link to an external site (`target="_blank"`), styled as `Button variant="neon-ex
 
 ## Form controls
 
-All form controls share the same visual language: label, optional "optional" flag, hint, error and a "touched/valid" state.
+All form controls share one recipe — `styles/abstracts/_field.scss` (`@use '…/styles/abstracts/field'`): a glass field a little darker than the surface (`--glass-tint`), `--line-strong` border, neon focus (`--focus-border` + `--focus-ring`), error = `--danger-ring` border + soft red ring. Mono caps label in `--ink-1`, optional "Optional" chip, hint, error. **No "touched/valid" highlight** — only focus and error are signalled. Custom fields (search fields, editors) include the same mixins instead of copying values.
 
 ### `Input` — `ui/Input`
 Controlled-agnostic `<input>` with decoration. Extends native input attributes.
@@ -144,7 +156,10 @@ const { data, isLoading, isFetching } = useUsersQuery({ page, pageSize, search }
 ```
 
 ### `Switch` — `ui/Switch`
-Toggle. Props: `checked`, `onChange(checked)`, `label`, `hint`, `disabled`.
+Toggle for turning a feature / setting on. On = neon gradient track with glow. Props: `checked`, `onChange(checked)`, `label`, `hint`, `disabled`, `variant` (`'row'` default — a glass field-like row; `'inline'` — just the track + a small mono label, for options inside a form block), `className`. Name it so that **on means active** ("Enabled", not "Disable …") — invert the value at the API boundary if the backend stores the negative.
+
+### `Checkbox` — `ui/Checkbox`
+Neon checkbox for picking items (permissions, "Inline" on an embed field). Visually hidden native input, so keyboard and `register(name)` work: pass `checked`/`onChange` or spread `register`. Props: native input attributes + `label`, `hint`, `className`. Use `Switch` for turning a feature on, `Checkbox` for selecting items.
 
 ---
 
@@ -158,12 +173,15 @@ Portal + overlay, framer-motion enter/exit, closes on `Escape` and overlay click
 | `isOpen` | `boolean` |
 | `onClose` | `() => void` |
 | `isLoading` | `boolean` — shows the loader over the content |
-| `className` | `string` |
+| `size` | `'sm'` 420 · `'md'` 520 (default) · `'lg'` 640 · `'xl'` 760 — max width; always full width below it. `sm` for confirms and small value edits, `lg` for long segmented forms (notification add / edit) |
+| `className` | `string` — extends the shell (same specificity as the base class) |
+
+The shell is a solid raised panel (`--surface-raised` + a faint neon radial and a neon hairline on top), not glass — there is no imagery under it. The dialog gets `aria-labelledby` from the header title; motion respects `prefers-reduced-motion`.
 
 Parts:
-- `Modal.ModalHeader` — `category` (eyebrow), `title`, optional `description`.
-- `Modal.ModalBody` — renders a `<form>`; accepts form attributes (`onSubmit`).
-- `Modal.ModalFooter` — action row.
+- `Modal.ModalHeader` — `category` (eyebrow with a neon dot), `title` (`<h2>`), optional `description`.
+- `Modal.ModalBody` — renders a `<form>`; accepts form attributes (`onSubmit`). `scrollable` caps it at the viewport height and scrolls — use it for long forms.
+- `Modal.ModalFooter` — action row: `secondary` Cancel, then the commit (`neon`, or `danger` for destructive). Put a footer `ErrorSummary` (see `NotificationForm`) first — it takes the free space on the left.
 
 `IModalBaseProps` (`isOpen`, `onClose`) is the base for every feature modal's props.
 
@@ -199,7 +217,7 @@ Turns any caught error into an `ErrorState`: title and text by `ApiError.kind`, 
 | `align?` | `'start' \| 'end'` (default `end`) |
 
 ### `ConfirmModal` — `common/ConfirmModal`
-Ready-made confirmation dialog: `title`, `description`, `isOpen`, `isLoading`, `onConfirm`, `onCancel`, `onClose`.
+Ready-made confirmation dialog (`size="sm"`): `title`, `description`, `isOpen`, `isLoading`, `onConfirm`, `onCancel`, `onClose`, `confirmLabel` (default "Confirm"), `confirmVariant` (default `neon`). For anything destructive pass `confirmVariant="danger"` and a verb label ("Delete", "Block user", "Revoke").
 
 ### `EditValuesModal<TForm, TResult>` — `common/EditValuesModal`
 Reusable "edit a few values" dialog. The caller describes the fields, passes a zod schema and initial values, and receives the **parsed** values in `onSubmit`. The form remounts on every open, so it always starts from `defaultValues`. Enter submits; the submit button is disabled until the form is valid and dirty.
@@ -231,7 +249,7 @@ Reusable "edit a few values" dialog. The caller describes the fields, passes a z
 ```
 
 ### `PortalDropdown` — `ui/PortalDropdown`
-Positions `children` in a portal under `anchorRef` while `isOpen`, tracking scroll/resize. Used by `Select`; use it for any custom popover that must escape `overflow: hidden`.
+Renders `children` in a portal (`position: fixed`) aligned to `anchorRef` while `isOpen`, tracking scroll / resize; opens upwards when there's less than `maxHeight` (default 260) below the anchor and more room above (`data-placement="top" | "bottom"` on the wrapper). Props: `anchorRef`, `isOpen`, `children`, `contentRef` (the wrapper — add it to `useOnClickOutside`, which accepts an array of refs, since the content is outside the anchor's tree), `offset` (default 6), `maxHeight`. Used by `Select` (`SelectArea`); use it for any popover that must escape `overflow: hidden` or a scrolling container such as a modal body.
 
 ---
 
@@ -268,7 +286,7 @@ const columnsVisibility = useTableColumns(columnsStorageKey, columns); // column
 ```
 
 ### `Tabs<T>` — `ui/Tabs`
-Segmented tabs: `items: { key: T; label; count? }[]`, `value: T`, `onChange(key)`. Below 576px the tabs stretch to the full width (each tab `flex: 1`).
+Segmented tabs (`role="tablist"`): `items: { key: T; label; count?; icon? }[]`, `value: T`, `onChange(key)`, `label` (accessible name), `fullWidth` (equal tabs across the container — a mutually exclusive choice inside a form, e.g. Bot / Webhook), `className`. Below 576px the tabs stretch to the full width (each tab `flex: 1`).
 
 ### `StatCard` — `ui/StatCard`
 Metric tile: `label` (mono eyebrow), `value`, optional `sub`, `className`.
