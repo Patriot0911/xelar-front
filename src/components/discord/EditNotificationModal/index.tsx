@@ -115,6 +115,7 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
         </Modal.ModalBody>
 
         <Modal.ModalFooter>
+          <NotificationForm.ErrorSummary />
           <Button type="button" variant="secondary" onClick={onClose} disabled={isPending}>
             Cancel
           </Button>

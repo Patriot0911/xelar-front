@@ -7,7 +7,7 @@ import { IMessageSegmentProps } from './MessageSegment';
 
 /** "Message" segment: what the community sees when the stream starts. */
 const MessageSegment = ({ guildId, type }: IMessageSegmentProps) => (
-  <FormSegment {...NOTIFICATION_FORM_SEGMENTS.message}>
+  <FormSegment segment="message" {...NOTIFICATION_FORM_SEGMENTS.message}>
     <PayloadSection guildId={guildId} notificationType={type} />
   </FormSegment>
 );

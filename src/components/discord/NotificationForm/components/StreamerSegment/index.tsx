@@ -14,7 +14,7 @@ import { IStreamerSegmentProps } from './StreamerSegment';
  * `costType` here, after the streamer search (options depend on `useAllowPersonalSubscriptionsQuery`).
  */
 const StreamerSegment = ({ locked = false, initialChannel = null }: IStreamerSegmentProps) => (
-  <FormSegment {...NOTIFICATION_FORM_SEGMENTS[locked ? 'streamerLocked' : 'streamer']}>
+  <FormSegment segment="streamer" {...NOTIFICATION_FORM_SEGMENTS[locked ? 'streamerLocked' : 'streamer']}>
     {!locked && <StreamerSearchField initialChannel={initialChannel} />}
     <GameFilterField />
   </FormSegment>

@@ -31,7 +31,7 @@ const DeliverySegment = ({ guildId, type, onTypeChange, webhookUrlMode }: IDeliv
   const webhookCopy = WEBHOOK_URL_COPY[webhookUrlMode];
 
   return (
-    <FormSegment {...NOTIFICATION_FORM_SEGMENTS.delivery}>
+    <FormSegment segment="delivery" {...NOTIFICATION_FORM_SEGMENTS.delivery}>
       {onTypeChange && (
         <div className={styles.typeTabs} role="tablist" aria-label="Delivery type">
           <button

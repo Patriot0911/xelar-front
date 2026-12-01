@@ -1,0 +1,57 @@
+// Sits on the left of `ModalFooter` (a right-aligned flex row) and takes the free space,
+// so the buttons don't move when it appears. One line; overflow is clipped with an ellipsis.
+.root {
+  margin-right: auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--status-error);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.icon {
+  flex-shrink: 0;
+}
+
+.lead {
+  flex-shrink: 0;
+  color: var(--ink-1);
+}
+
+.list {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  li + li::before {
+    content: '·';
+    margin-right: 4px;
+    color: var(--ink-2);
+  }
+}
+
+.item {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--status-error);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  transition: text-decoration-color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration-color: currentColor;
+  }
+}

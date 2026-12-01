@@ -36,6 +36,13 @@
   }
 }
 
+// Mirrors `Input`'s `controller-input__error`.
+.inputWrapError,
+.inputWrapError:focus-within {
+  border-color: var(--status-error);
+  box-shadow: 0px 0px 2px 1px var(--status-error-2);
+}
+
 .searchIcon {
   color: var(--ink-3);
   flex-shrink: 0;

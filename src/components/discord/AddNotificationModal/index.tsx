@@ -180,6 +180,7 @@ const AddNotificationModal = ({ guildId, isOpen, onClose, template = null, onCre
         </Modal.ModalBody>
 
         <Modal.ModalFooter>
+          <NotificationForm.ErrorSummary />
           <Button type="button" variant="secondary" onClick={onClose} disabled={isPending}>
             Cancel
           </Button>
