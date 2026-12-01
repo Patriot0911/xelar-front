@@ -201,6 +201,7 @@ Rules:
 - `useForm<TForm>({ resolver: zodResolver(schema), mode: 'onTouched', reValidateMode: 'onChange' })`, wrapped in `<FormProvider>`.
 - Fields: `FormInput`, `FormSelect`, `FormTextarea` with the form type as generic.
 - Submit button: `disabled={!formState.isValid}`, `isLoading={mutation.isPending}`, `onClick={handleSubmit(data => mutation.mutate(data))}`.
+  - **Exception — forms with a footer error summary** (`AddNotificationModal`, `EditNotificationModal` via `NotificationForm.ErrorSummary`): the submit button stays enabled while the form is invalid (`disabled={isPending || isSuccess}`), because pressing it is what reveals the summary. Such forms hide per-field messages (`hideErrorMessage`, red border only) so errors don't shift the layout; the summary lists invalid fields after the first submit and jumps to each one. Use this pattern for long, segmented forms where a disabled button wouldn't tell the user what is missing.
 - Show `mutation.error.message` for server errors.
 
 ## SEO (public pages)
