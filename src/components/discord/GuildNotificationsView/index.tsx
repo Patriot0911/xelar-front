@@ -57,6 +57,13 @@ const GuildNotificationsView = ({ guildId }: IGuildNotificationsViewProps) => {
     setIsAddOpen(true);
   };
 
+  // Show the tab the new notification belongs to, on its first page.
+  const handleCreated = (type: GuildNotificationType) => {
+    setActiveType(type);
+    if (type === GuildNotificationType.Bot) setBotPage(1);
+    else setWebhookPage(1);
+  };
+
   const handleConfirmDelete = () => {
     if (!deleteTarget) return;
     const mutation = deleteTarget.type === 'bot' ? deleteBot : deleteWebhook;
@@ -109,6 +116,7 @@ const GuildNotificationsView = ({ guildId }: IGuildNotificationsViewProps) => {
         template={addTemplate}
         isOpen={isAddOpen}
         onClose={() => setIsAddOpen(false)}
+        onCreated={handleCreated}
       />
 
       {editTarget && (

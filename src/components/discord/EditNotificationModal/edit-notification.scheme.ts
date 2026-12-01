@@ -1,60 +1,9 @@
 import { z } from 'zod';
+import { notificationFormBaseSchema, refineNotificationPayload } from '../NotificationForm/notification-form.scheme';
 
-const embedFieldSchema = z.object({
-  name:   z.string().min(1, 'Field name is required').max(256),
-  value:  z.string().min(1, 'Field value is required').max(1024),
-  inline: z.boolean(),
-});
-
-export const editNotificationSchema = z.object({
-  // bot only
-  channelId:         z.string().optional(),
-  // webhook only
-  webhookUrl:        z.string().optional(),
-  // Notification state
-  isDisabled:        z.boolean(),
-  // Payload — base
-  content:           z.string().max(2000).optional(),
-  // Payload — webhook-only
-  username:          z.string().max(80).optional(),
-  avatarUrl:         z.string().optional(),
-  // Payload — embed
-  embedEnabled:      z.boolean(),
-  embedTitle:        z.string().max(256).optional(),
-  embedDescription:  z.string().max(4096).optional(),
-  embedColorEnabled: z.boolean(),
-  embedColor:        z.string().optional(),
-  embedUrl:          z.string().optional(),
-  embedThumbnailUrl: z.string().optional(),
-  embedImageUrl:     z.string().optional(),
-  embedAuthorName:    z.string().max(256).optional(),
-  embedAuthorUrl:     z.string().optional(),
-  embedAuthorIconUrl: z.string().optional(),
-  embedFooterText:    z.string().max(2048).optional(),
-  embedFooterIconUrl: z.string().optional(),
-  embedTimestamp:     z.boolean(),
-  embedFields:        z.array(embedFieldSchema),
-  gameFilters:        z.array(z.string()),
-}).superRefine((data, ctx) => {
-  if (!data.content?.trim() && !data.embedEnabled) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'Message content or embed is required',
-      path: ['content'],
-    });
-  }
-  if (data.embedEnabled) {
-    const hasTitle  = !!data.embedTitle?.trim();
-    const hasDesc   = !!data.embedDescription?.trim();
-    const hasFields = (data.embedFields?.length ?? 0) > 0;
-    if (!hasTitle && !hasDesc && !hasFields) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: 'Embed must have a title, description, or at least one field',
-        path: ['embedTitle'],
-      });
-    }
-  }
-});
+// channelId / webhookUrl stay optional: an empty value keeps the current target.
+export const editNotificationSchema = notificationFormBaseSchema.extend({
+  isDisabled: z.boolean(),
+}).superRefine(refineNotificationPayload);
 
 export type TEditNotificationForm = z.infer<typeof editNotificationSchema>;

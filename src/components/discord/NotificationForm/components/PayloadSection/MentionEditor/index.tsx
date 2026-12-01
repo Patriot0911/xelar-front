@@ -6,12 +6,12 @@ import type { Path } from 'react-hook-form';
 import useDiscordGuildRolesQuery from '@/hooks/queries/discord/useDiscordGuildRolesQuery';
 import useDiscordGuildChannelsQuery from '@/hooks/queries/discord/useDiscordGuildChannelsQuery';
 import { cn } from '@/lib/utils';
-import type { TAddNotificationForm } from '../../add-notification.scheme';
+import type { TNotificationFormBase } from '../../../notification-form.scheme';
 import { buildContent, serialize, getCaretOffset, setCaretOffset, hasBlockNodes } from './mention-dom';
 import styles from './styles.module.scss';
 
 interface IMentionEditorProps {
-  name: Path<TAddNotificationForm>;
+  name: Path<TNotificationFormBase>;
   label: string;
   placeholder?: string;
   hint?: string;
@@ -31,7 +31,7 @@ const MentionEditor = ({
   guildId,
   hideErrorMessage,
 }: IMentionEditorProps) => {
-  const { control, formState: { isSubmitted } } = useFormContext<TAddNotificationForm>();
+  const { control, formState: { isSubmitted } } = useFormContext<TNotificationFormBase>();
   const {
     field,
     fieldState: { error, isTouched, isDirty },

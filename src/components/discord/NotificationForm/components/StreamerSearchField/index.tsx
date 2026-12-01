@@ -5,7 +5,6 @@ import { useController, useFormContext } from 'react-hook-form';
 import { LuSearch, LuX, LuLoader, LuRadio } from 'react-icons/lu';
 import TwitchAppService from '@/lib/services/twitch-app.service';
 import type { ITwitchChannelModel } from '@/lib/models/twitch/twitch-channel.model';
-import type { TAddNotificationForm } from '../add-notification.scheme';
 import styles from './styles.module.scss';
 
 const DEBOUNCE_MS = 350;
@@ -17,7 +16,7 @@ interface IStreamerSearchFieldProps {
 }
 
 const StreamerSearchField = ({ initialChannel = null }: IStreamerSearchFieldProps) => {
-  const { control } = useFormContext<TAddNotificationForm>();
+  const { control } = useFormContext<{ broadcasterId: string }>();
   const { field } = useController({ name: 'broadcasterId', control });
 
   const [query, setQuery] = useState('');

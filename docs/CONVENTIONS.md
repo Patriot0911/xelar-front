@@ -232,7 +232,7 @@ Older code does not always follow the rules above. Don't copy these patterns int
 | Props types without `I` prefix (`TabsProps`, `TabItem`, `StatCardProps`, `TableActionCellProps`, `NavItem`, `BadgeProps`) | `I…Props` |
 | Props declared inline in `index.tsx` (`PortalDropdown`, page `IProps`) | `ComponentName.d.ts` |
 | Query keys as `enum` inside service files (`AuthQueryKey`, `DiscordQueryKey`, `TwitchAppsQueryKey`, …) vs `as const` objects in `lib/constants` (`StreamersQueryKey`, `UsersQueryKey`, …) | `as const` object in `lib/constants/<area>.ts` |
-| Child components nested directly in the parent folder (`AddNotificationModal/ChannelSearchField/`) or as loose files (`GuildManagementView/GuildLogsSection.tsx`) | `Parent/components/Child/` |
+| Child components nested directly in the parent folder (`CreateRoleModal/PermissionToggle/`) or as loose files (`GuildManagementView/GuildLogsSection.tsx`) | `Parent/components/Child/` |
 | Small helper components defined inside a view file (e.g. inline helpers in `StreamerDetailView`; `UserStatusBadge` is the extracted example) | Own folder under `components/` once reused or non-trivial |
 | Some modules use non-existent `--surface-1` (renders transparent) | Tokens from `_colors.scss` (`--surface`, `--surface-2`, `--card`) |
 | `Button` `size` prop has no matching styles (`sm` / `md` / `lg` look the same) | Size via `className` until sizes are implemented |

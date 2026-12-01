@@ -6,11 +6,11 @@ import { LuPlus, LuTrash2 } from 'react-icons/lu';
 import FormInput from '@/components/ui/FormInput';
 import RoleMentionPicker from '../RoleMentionPicker';
 import MentionEditor from './MentionEditor';
-import type { TAddNotificationForm } from '../add-notification.scheme';
+import type { TNotificationFormBase } from '../../notification-form.scheme';
 import styles from './styles.module.scss';
 
 const ColorField = () => {
-  const { control, register } = useFormContext<TAddNotificationForm>();
+  const { control, register } = useFormContext<TNotificationFormBase>();
   const { field: colorField }   = useController({ control, name: 'embedColor' });
   const { field: enabledField } = useController({ control, name: 'embedColorEnabled' });
 
@@ -45,27 +45,25 @@ const ColorField = () => {
 };
 
 interface IPayloadSectionProps {
-  notificationType?: 'bot' | 'webhook';
-  guildId?: string;
+  notificationType: 'bot' | 'webhook';
+  guildId: string;
 }
 
-const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}) => {
-  const { control, register, watch } = useFormContext<TAddNotificationForm>();
+/** Message fields: role mentions, content and the optional embed. Rendered inside the "Message" segment. */
+const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps) => {
+  const { control, register, watch } = useFormContext<TNotificationFormBase>();
   const embedEnabled    = watch('embedEnabled');
   const embedTimestamp  = watch('embedTimestamp');
-  const formType     = watch('type' as any) as 'bot' | 'webhook' | undefined;
-  const activeType   = notificationType ?? formType ?? 'bot';
+  const activeType      = notificationType;
 
-  const { fields, append, remove } = useFieldArray<TAddNotificationForm, 'embedFields'>({
+  const { fields, append, remove } = useFieldArray<TNotificationFormBase, 'embedFields'>({
     control,
     name: 'embedFields',
   });
 
   return (
-    <div className={styles.section}>
-      <span className={styles.sectionTitle}>Payload</span>
-
-      {guildId && <RoleMentionPicker guildId={guildId} />}
+    <div className={styles.root}>
+      <RoleMentionPicker guildId={guildId} />
 
       <MentionEditor
         name="content"
@@ -80,7 +78,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
 
       {activeType === 'webhook' && (
         <div className={styles.row}>
-          <FormInput<TAddNotificationForm>
+          <FormInput<TNotificationFormBase>
             name="username"
             label="Username Override"
             placeholder="Custom username"
@@ -88,7 +86,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
             hint="Overrides the default webhook name."
             hideErrorMessage
           />
-          <FormInput<TAddNotificationForm>
+          <FormInput<TNotificationFormBase>
             name="avatarUrl"
             label="Avatar URL"
             type="url"
@@ -110,7 +108,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
       {embedEnabled && (
         <div className={styles.embedForm}>
           <div className={styles.row}>
-            <FormInput<TAddNotificationForm>
+            <FormInput<TNotificationFormBase>
               name="embedTitle"
               label="Embed title"
               placeholder="Embed title"
@@ -132,7 +130,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
             hideErrorMessage
           />
 
-          <FormInput<TAddNotificationForm>
+          <FormInput<TNotificationFormBase>
             name="embedUrl"
             label="URL"
             type="url"
@@ -143,7 +141,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
           />
 
           <div className={styles.row}>
-            <FormInput<TAddNotificationForm>
+            <FormInput<TNotificationFormBase>
               name="embedAuthorName"
               label="Author name"
               placeholder="Author name"
@@ -151,7 +149,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
               hideOptionalFlag
               hideErrorMessage
             />
-            <FormInput<TAddNotificationForm>
+            <FormInput<TNotificationFormBase>
               name="embedAuthorIconUrl"
               label="Author icon URL"
               type="url"
@@ -161,7 +159,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
             />
           </div>
 
-          <FormInput<TAddNotificationForm>
+          <FormInput<TNotificationFormBase>
             name="embedAuthorUrl"
             label="Author URL"
             type="url"
@@ -172,7 +170,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
           />
 
           <div className={styles.row}>
-            <FormInput<TAddNotificationForm>
+            <FormInput<TNotificationFormBase>
               name="embedThumbnailUrl"
               label="Thumbnail URL"
               type="url"
@@ -181,7 +179,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
               hideOptionalFlag
               hideErrorMessage
             />
-            <FormInput<TAddNotificationForm>
+            <FormInput<TNotificationFormBase>
               name="embedImageUrl"
               label="Image URL"
               type="url"
@@ -193,7 +191,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
           </div>
 
           <div className={styles.row}>
-            <FormInput<TAddNotificationForm>
+            <FormInput<TNotificationFormBase>
               name="embedFooterText"
               label="Footer text"
               placeholder="Footer text"
@@ -201,7 +199,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
               hideOptionalFlag
               hideErrorMessage
             />
-            <FormInput<TAddNotificationForm>
+            <FormInput<TNotificationFormBase>
               name="embedFooterIconUrl"
               label="Footer icon URL"
               type="url"
@@ -239,16 +237,16 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
             {fields.map((field, idx) => (
               <div key={field.id} className={styles.fieldRow}>
                 <div className={styles.fieldRowInputs}>
-                  <FormInput<TAddNotificationForm>
-                    name={`embedFields.${idx}.name` as Path<TAddNotificationForm>}
+                  <FormInput<TNotificationFormBase>
+                    name={`embedFields.${idx}.name` as Path<TNotificationFormBase>}
                     label="Name"
                     placeholder="Field name"
                     maxLength={256}
                     hideOptionalFlag
                     hideErrorMessage
                   />
-                  <FormInput<TAddNotificationForm>
-                    name={`embedFields.${idx}.value` as Path<TAddNotificationForm>}
+                  <FormInput<TNotificationFormBase>
+                    name={`embedFields.${idx}.value` as Path<TNotificationFormBase>}
                     label="Value"
                     placeholder="Field value"
                     maxLength={1024}
@@ -260,7 +258,7 @@ const PayloadSection = ({ notificationType, guildId }: IPayloadSectionProps = {}
                   <label className={styles.inlineLabel}>
                     <input
                       type="checkbox"
-                      {...register(`embedFields.${idx}.inline` as Path<TAddNotificationForm>)}
+                      {...register(`embedFields.${idx}.inline` as Path<TNotificationFormBase>)}
                     />
                     <span>Inline</span>
                   </label>

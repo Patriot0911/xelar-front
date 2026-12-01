@@ -3,77 +3,36 @@
 import { useEffect, useMemo } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { SiDiscord } from 'react-icons/si';
 import Modal from '@/components/ui/Modal';
-import FormSelect from '@/components/ui/FormSelect';
-import { ISelectOption } from '@/components/ui/FormSelect/context';
 import Button from '@/components/ui/buttons/Button';
-import FormInput from '@/components/ui/FormInput';
 import {
   TwitchStreamerEvent,
-  TWITCH_EVENT_LABELS,
   NotificationCostType,
-  COST_TYPE_LABELS,
   PUBLIC_TWITCH_EVENTS,
 } from '@/lib/constants/notifications';
+import { GuildNotificationType } from '@/lib/constants/guild-notifications';
 import useCreateDiscordNotificationMutation from '@/hooks/mutations/discord/useCreateDiscordNotificationMutation';
 import useCreateWebhookNotificationMutation from '@/hooks/mutations/discord/useCreateWebhookNotificationMutation';
 import useAllowPersonalSubscriptionsQuery from '@/hooks/queries/twitch/useAllowPersonalSubscriptionsQuery';
-import { addNotificationSchema, TAddNotificationForm } from './add-notification.scheme';
-import StreamerSearchField from './StreamerSearchField';
-import ChannelSearchField from './ChannelSearchField';
-import GameFilterField from './GameFilterField';
-import PayloadSection from './PayloadSection';
-import { parsePayloadToFormValues } from '../EditNotificationModal/payload-parse';
 import type { TGuildNotificationRef } from '@/lib/models/discord';
 import type { ITwitchChannelModel } from '@/lib/models/twitch/twitch-channel.model';
+import NotificationForm from '../NotificationForm';
+import {
+  NOTIFICATION_FORM_BASE_DEFAULTS,
+  buildNotificationPayload,
+  parsePayloadToFormValues,
+} from '../NotificationForm/notification-payload';
+import { addNotificationSchema, TAddNotificationForm } from './add-notification.scheme';
 import type { IAddNotificationModalProps } from './AddNotificationModal';
+
 import styles from './styles.module.scss';
 
-const ALL_EVENT_OPTIONS: ISelectOption[] = Object.values(TwitchStreamerEvent).map((v) => ({
-  value: v,
-  label: TWITCH_EVENT_LABELS[v],
-}));
-
-const PUBLIC_EVENT_OPTIONS: ISelectOption[] = ALL_EVENT_OPTIONS.filter(
-  (option) => PUBLIC_TWITCH_EVENTS.includes(option.value as TwitchStreamerEvent)
-);
-
-const ALL_COST_TYPE_OPTIONS: ISelectOption[] = [NotificationCostType.Personal, NotificationCostType.Credit].map((v) => ({
-  value: v,
-  label: COST_TYPE_LABELS[v],
-}));
-
-const PERSONAL_COST_TYPE_OPTIONS: ISelectOption[] = ALL_COST_TYPE_OPTIONS.filter(
-  (option) => option.value === NotificationCostType.Personal
-);
-
 const DEFAULT_VALUES: TAddNotificationForm = {
-  type:              'bot',
-  broadcasterId:     '',
-  event:             TwitchStreamerEvent.STREAM_ONLINE,
-  costType:          NotificationCostType.Personal,
-  channelId:         '',
-  webhookUrl:        '',
-  content:           '',
-  username:          '',
-  avatarUrl:         '',
-  embedEnabled:      false,
-  embedTitle:        '',
-  embedDescription:  '',
-  embedColorEnabled: false,
-  embedColor:        '#5865F2',
-  embedUrl:          '',
-  embedThumbnailUrl: '',
-  embedImageUrl:     '',
-  embedAuthorName:    '',
-  embedAuthorUrl:     '',
-  embedAuthorIconUrl: '',
-  embedFooterText:    '',
-  embedFooterIconUrl: '',
-  embedTimestamp:     false,
-  embedFields:        [],
-  gameFilters:        [],
+  ...NOTIFICATION_FORM_BASE_DEFAULTS,
+  type:          'bot',
+  broadcasterId: '',
+  event:         TwitchStreamerEvent.STREAM_ONLINE,
+  costType:      NotificationCostType.Personal,
 };
 
 const isEnumValue = <T extends string>(values: Record<string, T>, value: unknown): value is T =>
@@ -112,52 +71,7 @@ const templateToChannel = (template: TGuildNotificationRef | null): ITwitchChann
   };
 };
 
-const buildPayload = (data: TAddNotificationForm): Record<string, unknown> => {
-  const payload: Record<string, unknown> = {};
-
-  if (data.content?.trim()) payload.content = data.content.trim();
-
-  if (data.type === 'webhook') {
-    if (data.username?.trim())  payload.username   = data.username.trim();
-    if (data.avatarUrl?.trim()) payload.avatar_url = data.avatarUrl.trim();
-  }
-
-  if (data.embedEnabled) {
-    const embed: Record<string, unknown> = {};
-    if (data.embedTitle?.trim())       embed.title       = data.embedTitle.trim();
-    if (data.embedDescription?.trim()) embed.description = data.embedDescription.trim();
-    if (data.embedColorEnabled && data.embedColor) {
-      embed.color = parseInt(data.embedColor.replace('#', ''), 16);
-    }
-    if (data.embedUrl?.trim())          embed.url       = data.embedUrl.trim();
-    if (data.embedAuthorName?.trim()) {
-      const author: Record<string, string> = { name: data.embedAuthorName.trim() };
-      if (data.embedAuthorUrl?.trim())     author.url      = data.embedAuthorUrl.trim();
-      if (data.embedAuthorIconUrl?.trim()) author.icon_url = data.embedAuthorIconUrl.trim();
-      embed.author = author;
-    }
-    if (data.embedThumbnailUrl?.trim()) embed.thumbnail = { url: data.embedThumbnailUrl.trim() };
-    if (data.embedImageUrl?.trim())     embed.image     = { url: data.embedImageUrl.trim() };
-    if (data.embedFooterText?.trim()) {
-      const footer: Record<string, string> = { text: data.embedFooterText.trim() };
-      if (data.embedFooterIconUrl?.trim()) footer.icon_url = data.embedFooterIconUrl.trim();
-      embed.footer = footer;
-    }
-    if (data.embedTimestamp) embed.timestamp = '${startedAt}';
-    if (data.embedFields.length > 0) {
-      embed.fields = data.embedFields.map((f) => ({
-        name:   f.name,
-        value:  f.value,
-        inline: f.inline,
-      }));
-    }
-    payload.embeds = [embed];
-  }
-
-  return payload;
-};
-
-const AddNotificationModal = ({ guildId, isOpen, onClose, template = null }: IAddNotificationModalProps) => {
+const AddNotificationModal = ({ guildId, isOpen, onClose, template = null, onCreated }: IAddNotificationModalProps) => {
   const botMutation     = useCreateDiscordNotificationMutation();
   const webhookMutation = useCreateWebhookNotificationMutation();
 
@@ -176,9 +90,6 @@ const AddNotificationModal = ({ guildId, isOpen, onClose, template = null }: IAd
   const { data: personalSubscriptionsStatus } = useAllowPersonalSubscriptionsQuery(broadcasterId);
   const allowsPersonalSubscriptions = !!personalSubscriptionsStatus?.allowed;
 
-  const eventOptions    = PUBLIC_EVENT_OPTIONS; // todo
-  const costTypeOptions = PERSONAL_COST_TYPE_OPTIONS; // todo
-
   const initialChannel = useMemo(() => templateToChannel(template), [template]);
   const isDuplicate = Boolean(template);
 
@@ -192,7 +103,9 @@ const AddNotificationModal = ({ guildId, isOpen, onClose, template = null }: IAd
   }, [isOpen, template]);
 
   useEffect(() => {
-    if (isSuccess) onClose();
+    if (!isSuccess) return;
+    onCreated?.(botMutation.isSuccess ? GuildNotificationType.Bot : GuildNotificationType.Webhook);
+    onClose();
   }, [isSuccess]);
 
   useEffect(() => {
@@ -209,7 +122,7 @@ const AddNotificationModal = ({ guildId, isOpen, onClose, template = null }: IAd
   }, [allowsPersonalSubscriptions]);
 
   const handleSubmit = (data: TAddNotificationForm) => {
-    const payload = buildPayload(data);
+    const payload = buildNotificationPayload(data, data.type);
     if (data.type === 'bot') {
       botMutation.mutate({
         broadcasterId: data.broadcasterId,
@@ -254,92 +167,16 @@ const AddNotificationModal = ({ guildId, isOpen, onClose, template = null }: IAd
 
       <FormProvider {...methods}>
         <Modal.ModalBody className={styles.scrollableBody}>
-
-          <div className={styles.typeTabs}>
-            <button
-              type="button"
-              className={`${styles.typeTab} ${activeType === 'bot' ? styles.typeTabActive : ''}`}
-              onClick={() => switchType('bot')}
-            >
-              <SiDiscord size={13} />
-              Discord Bot
-            </button>
-            <button
-              type="button"
-              className={`${styles.typeTab} ${activeType === 'webhook' ? styles.typeTabActive : ''}`}
-              onClick={() => switchType('webhook')}
-            >
-              Webhook
-            </button>
-          </div>
-
-          <StreamerSearchField initialChannel={initialChannel} />
-
-          <FormSelect<TAddNotificationForm, ISelectOption>
-            name="event"
-            label="Event"
-            required
-            hideErrorMessage
-            hint={
-              allowsPersonalSubscriptions
-                ? 'The Twitch event that will trigger the notification.'
-                : 'This streamer has not authorized private events. Only public events are available.'
-            }
-            options={eventOptions}
-          >
-            <FormSelect.Selected>
-              {(item) => <span>{item.label}</span>}
-            </FormSelect.Selected>
-            <FormSelect.Area>
-              <FormSelect.Option>
-                {(item) => <span>{item.label}</span>}
-              </FormSelect.Option>
-            </FormSelect.Area>
-          </FormSelect>
-
-          <FormSelect<TAddNotificationForm, ISelectOption>
-            name="costType"
-            label="Cost Type"
-            required
-            hideErrorMessage
-            hint={
-              allowsPersonalSubscriptions
-                ? 'Credit notifications are free, using the streamer\'s authorized subscription.'
-                : 'This streamer has not authorized free notifications. Only personal cost is available.'
-            }
-            options={costTypeOptions}
-          >
-            <FormSelect.Selected>
-              {(item) => <span>{item.label}</span>}
-            </FormSelect.Selected>
-            <FormSelect.Area>
-              <FormSelect.Option>
-                {(item) => <span>{item.label}</span>}
-              </FormSelect.Option>
-            </FormSelect.Area>
-          </FormSelect>
-
-          {activeType === 'bot' ? (
-            <ChannelSearchField guildId={guildId} />
-          ) : (
-            <FormInput<TAddNotificationForm>
-              name="webhookUrl"
-              label="Webhook URL"
-              required
-              placeholder="https://discord.com/api/webhooks/…"
-              hint={
-                isDuplicate
-                  ? 'Webhook URLs are kept private by the server — paste the URL again.'
-                  : 'Discord webhook URL that will receive the event payload.'
-              }
-              hideErrorMessage
+          <NotificationForm>
+            <NotificationForm.Streamer initialChannel={initialChannel} />
+            <NotificationForm.Delivery
+              guildId={guildId}
+              type={activeType}
+              onTypeChange={switchType}
+              webhookUrlMode={isDuplicate ? 'reenter' : 'required'}
             />
-          )}
-
-          <GameFilterField />
-
-          <PayloadSection guildId={guildId} />
-
+            <NotificationForm.Message guildId={guildId} type={activeType} />
+          </NotificationForm>
         </Modal.ModalBody>
 
         <Modal.ModalFooter>

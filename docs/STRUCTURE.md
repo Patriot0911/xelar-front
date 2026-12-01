@@ -72,7 +72,7 @@ components/
 ├── dashboard/       # Dashboard chrome: DashboardShell (sidebar/topbar/mobile nav), user card, nav-data.ts
 ├── welcome/         # Welcome page sections
 ├── overview/        # Dashboard overview widgets
-├── discord/         # Discord servers, guild dashboard, notification modals
+├── discord/         # Discord servers, guild dashboard, notification modals (`NotificationForm` — shared body of the add / edit modals)
 ├── notifications/   # My-notifications view (current user, across servers)
 ├── streamers/       # Admin: streamers table + detail
 ├── users/           # Admin: users table + detail
@@ -95,7 +95,7 @@ components/welcome/RoadmapSection/
     └── RoadmapStatusBadge/
 ```
 
-Older feature folders sometimes nest sub-components directly (`AddNotificationModal/ChannelSearchField/`) or use `tabs/` (`ProfileModal/tabs/ProfileTab/`). Prefer the `components/` sub-folder for new code; `tabs/` is fine when the children are literally tab panels.
+Older feature folders sometimes nest sub-components directly (`CreateRoleModal/PermissionToggle/`) or use `tabs/` (`ProfileModal/tabs/ProfileTab/`). Prefer the `components/` sub-folder for new code; `tabs/` is fine when the children are literally tab panels.
 
 ## `src/lib` — non-React code
 
