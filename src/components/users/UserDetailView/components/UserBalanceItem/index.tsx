@@ -59,7 +59,6 @@ const UserBalanceItem = ({ userId, balance }: IUserBalanceItemProps) => {
       <EditValuesModal<TUserBalanceForm, TUserBalanceValues>
         isOpen={isOpen}
         onClose={handleClose}
-        category="Users · Balance"
         title="Edit balance"
         description="Set the exact token balance for this user."
         fields={BALANCE_FIELDS}

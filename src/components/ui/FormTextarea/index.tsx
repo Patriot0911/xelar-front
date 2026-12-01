@@ -20,7 +20,7 @@ const FormTextarea = <T extends FieldValues>({
     fieldState: { error, isTouched, isDirty },
   } = useController({ name, control });
 
-  const { state } = getFieldFeedback({
+  const { state, showError } = getFieldFeedback({
     hasError: Boolean(error),
     hasValue: Boolean(field.value),
     isDirty,
@@ -45,13 +45,13 @@ const FormTextarea = <T extends FieldValues>({
           {...field}
           {...props}
           id={name}
-          aria-invalid={!!error}
-          aria-describedby={`${name}-error`}
+          aria-invalid={showError}
+          aria-describedby={showError && !hideErrorMessage ? `${name}-error` : undefined}
           value={field.value ?? ''}
         />
       </div>
       {hint && <span className={styles.hint}>{hint}</span>}
-      {!hideErrorMessage && (
+      {showError && !hideErrorMessage && (
         <span className={styles['controller-error']} id={`${name}-error`}>
           {error?.message}
         </span>

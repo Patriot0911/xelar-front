@@ -1,25 +1,25 @@
-import { useModalTitleId } from '../../context';
+import { useModalContext } from '../../context';
+import ModalCloseButton from '../ModalCloseButton';
 import { IModalHeaderProps } from './ModalHeader';
 
 import styles from './styles.module.scss';
 
-const ModalHeader = ({ category, description, title }: IModalHeaderProps) => {
-  const titleId = useModalTitleId();
+const ModalHeader = ({ description, title }: IModalHeaderProps) => {
+  const { titleId } = useModalContext();
 
   return (
     <header className={styles.header}>
-      <div className={styles.headerEyebrow}>
-        <span className={styles.headerEyebrowDot} aria-hidden />
-        {category}
+      <div className={styles.headerText}>
+        <h2 id={titleId} className={styles.headerTitle}>
+          {title}
+        </h2>
+        {description && (
+          <p className={styles.headerSub}>
+            {description}
+          </p>
+        )}
       </div>
-      <h2 id={titleId} className={styles.headerTitle}>
-        {title}
-      </h2>
-      {description && (
-        <p className={styles.headerSub}>
-          {description}
-        </p>
-      )}
+      <ModalCloseButton className={styles.headerClose} />
     </header>
   );
 }

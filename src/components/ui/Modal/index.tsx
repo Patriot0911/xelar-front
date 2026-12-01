@@ -6,11 +6,12 @@ import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import Loading from '../Loading';
 import type { IModalProps } from './Modal';
-import { ModalTitleIdContext } from './context';
+import { ModalContext } from './context';
 
 import ModalHeader from './components/ModalHeader';
 import ModalBody from './components/ModalBody';
 import ModalFooter from './components/ModalFooter';
+import ModalCloseButton from './components/ModalCloseButton';
 
 import styles from './styles.module.scss';
 
@@ -72,9 +73,9 @@ const Modal = ({ children, isOpen, isLoading, size = 'md', className, onClose }:
             transition={{ duration: 0.2, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
           >
-            <ModalTitleIdContext.Provider value={titleId}>
+            <ModalContext.Provider value={{ titleId, onClose }}>
               {children}
-            </ModalTitleIdContext.Provider>
+            </ModalContext.Provider>
             <motion.div
               className={
                 cn(
@@ -100,5 +101,6 @@ const Modal = ({ children, isOpen, isLoading, size = 'md', className, onClose }:
 Modal.ModalHeader = ModalHeader;
 Modal.ModalBody = ModalBody;
 Modal.ModalFooter = ModalFooter;
+Modal.CloseButton = ModalCloseButton;
 
 export default Modal;

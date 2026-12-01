@@ -155,7 +155,6 @@ const AddNotificationModal = ({ guildId, isOpen, onClose, template = null, onCre
   return (
     <Modal isOpen={isOpen} onClose={onClose} isLoading={isPending} size="lg">
       <Modal.ModalHeader
-        category="Notifications · Discord · Server"
         title={isDuplicate ? 'Duplicate Notification' : 'Add Notification'}
         description={
           isDuplicate

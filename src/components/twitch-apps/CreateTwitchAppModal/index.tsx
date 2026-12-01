@@ -50,7 +50,6 @@ const CreateTwitchAppModal = (props: ICreateTwitchAppModalProps) => {
       isLoading={createTwitchAppMutation.isPending}
     >
       <Modal.ModalHeader
-        category={'Integration · Twitch'}
         title={'Add Twitch App'}
         description={'Paste credentials from your Twitch Developer Console. Xelar uses them to route. EventSub webhooks into your bridges.'}
       />

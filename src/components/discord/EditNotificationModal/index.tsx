@@ -92,7 +92,6 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
   return (
     <Modal isOpen={isOpen} onClose={onClose} isLoading={isPending} size="lg">
       <Modal.ModalHeader
-        category="Notifications · Discord · Server"
         title="Edit Notification"
         description={`${streamer} · ${eventLabel}`}
       />

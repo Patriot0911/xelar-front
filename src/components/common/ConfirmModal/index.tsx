@@ -17,7 +17,6 @@ const ConfirmModal = ({
       {...props}
     >
       <Modal.ModalHeader
-        category={'Confirmation'}
         title={title}
         description={description}
       />

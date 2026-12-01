@@ -192,7 +192,8 @@ Portal + overlay, framer-motion enter/exit, closes on `Escape` and overlay click
 The shell is a solid raised panel (`--surface-raised` + a faint neon radial and a neon hairline on top), not glass — there is no imagery under it. The dialog gets `aria-labelledby` from the header title; motion respects `prefers-reduced-motion`.
 
 Parts:
-- `Modal.ModalHeader` — `category` (eyebrow with a neon dot), `title` (`<h2>`), optional `description`.
+- `Modal.ModalHeader` — `title` (`<h2>`), optional `description`. No eyebrow / category line above the title. Renders a close (×) button in its own fixed column on the right, so long titles / descriptions wrap before it and never run under it.
+- `Modal.CloseButton` — the same × (uses the modal's `onClose` from context). Use it only in modals with a custom header instead of `ModalHeader` (e.g. `ProfileModal`).
 - `Modal.ModalBody` — renders a `<form>`; accepts form attributes (`onSubmit`). `scrollable` caps it at the viewport height and scrolls — use it for long forms; it shows scroll shadows at the top / bottom edge while there is more content that way (`hooks/shared/useScrollEdges`, also usable for other scroll areas).
 - `Modal.ModalFooter` — action row: `secondary` Cancel, then the commit (`neon`, or `danger` for destructive). Put a footer `ErrorSummary` (see `NotificationForm`) first — it takes the free space on the left.
 
@@ -238,7 +239,7 @@ Reusable "edit a few values" dialog. The caller describes the fields, passes a z
 | Prop | Purpose |
 |---|---|
 | `isOpen`, `onClose`, `isLoading` | Modal state (`isLoading` → overlay + button spinner) |
-| `category`, `title`, `description?` | Header copy |
+| `title`, `description?` | Header copy |
 | `fields: IEditValueField<TForm>[]` | `{ name, label, type?: 'text' \| 'number', hint?, placeholder?, min?, max?, step? }` |
 | `schema: ZodType<TResult, TForm>` | Validation; may transform (e.g. string → number) |
 | `defaultValues` | Initial raw values (`TForm`) |
@@ -251,7 +252,6 @@ Reusable "edit a few values" dialog. The caller describes the fields, passes a z
 <EditValuesModal<TUserBalanceForm, TUserBalanceValues>
   isOpen={isOpen}
   onClose={close}
-  category="Users · Balance"
   title="Edit balance"
   fields={BALANCE_FIELDS}
   schema={userBalanceSchema}

@@ -106,7 +106,7 @@ const MentionEditor = ({
     document.execCommand('insertText', false, text);
   };
 
-  const { state } = getFieldFeedback({
+  const { state, showError } = getFieldFeedback({
     hasError: Boolean(error),
     hasValue: Boolean(value),
     isDirty,
@@ -129,8 +129,8 @@ const MentionEditor = ({
           suppressContentEditableWarning
           role="textbox"
           aria-multiline="true"
-          aria-invalid={!!error}
-          aria-describedby={`${name}-error`}
+          aria-invalid={showError}
+          aria-describedby={showError && !hideErrorMessage ? `${name}-error` : undefined}
           data-placeholder={placeholder}
           style={{ minHeight: `${rows * 1.5}em` }}
           onInput={handleInput}
@@ -140,7 +140,7 @@ const MentionEditor = ({
         />
       </div>
       {hint && <span className={styles.hint}>{hint}</span>}
-      {!hideErrorMessage && (
+      {showError && !hideErrorMessage && (
         <span className={styles['controller-error']} id={`${name}-error`}>
           {error?.message}
         </span>

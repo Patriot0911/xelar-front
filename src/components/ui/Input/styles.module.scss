@@ -71,7 +71,6 @@
     }
   }
   .sub {
-    min-height: 1.125rem;
     display: flex;
     flex-direction: column;
   }
@@ -83,7 +82,6 @@
   }
   .controller-error {
     line-height: 1rem;
-    min-height: 1rem;
     font-size: 0.75rem;
     color: var(--status-error);
     font-weight: 600;

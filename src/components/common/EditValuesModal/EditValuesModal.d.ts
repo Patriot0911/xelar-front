@@ -31,7 +31,6 @@ export interface IEditValuesFormProps<TForm extends FieldValues, TResult = TForm
 
 export interface IEditValuesModalProps<TForm extends FieldValues, TResult = TForm>
   extends IModalBaseProps, Omit<IEditValuesFormProps<TForm, TResult>, 'onCancel'> {
-  category: string;
   title: string;
   description?: string;
 };

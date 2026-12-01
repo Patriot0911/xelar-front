@@ -13,7 +13,6 @@ import { IEditValuesModalProps } from './EditValuesModal';
 const EditValuesModal = <TForm extends FieldValues, TResult = TForm>({
   isOpen,
   onClose,
-  category,
   title,
   description,
   isLoading,
@@ -21,7 +20,7 @@ const EditValuesModal = <TForm extends FieldValues, TResult = TForm>({
 }: IEditValuesModalProps<TForm, TResult>) => {
   return (
     <Modal isOpen={isOpen} onClose={onClose} isLoading={isLoading} size="sm">
-      <Modal.ModalHeader category={category} title={title} description={description} />
+      <Modal.ModalHeader title={title} description={description} />
       <EditValuesForm<TForm, TResult> {...formProps} isLoading={isLoading} onCancel={onClose} />
     </Modal>
   );

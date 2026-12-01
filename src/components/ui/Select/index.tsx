@@ -100,7 +100,7 @@ const Select = <O extends ISelectOption<string, string>>({
 
         {hint && <span className={styles.hint}>{hint}</span>}
 
-        {!hideErrorMessage && (
+        {hasError && !hideErrorMessage && (
           <span className={styles['controller-error']}>{error}</span>
         )}
       </div>

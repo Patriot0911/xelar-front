@@ -77,7 +77,6 @@ const CreateRoleModal = ({ role, ...props }: ICreateRoleModalProps) => {
   return (
     <Modal {...props} isLoading={isPending}>
       <Modal.ModalHeader
-        category={'Access control · Roles'}
         title={isEdit ? 'Edit Role' : 'Create Role'}
         description={
           isEdit

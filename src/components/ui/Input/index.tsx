@@ -20,6 +20,10 @@ const Input = ({
 }: IInputProps) => {
   const inputId = id ?? name;
   const hasError = Boolean(error);
+  const errorId = inputId ? `${inputId}-error` : undefined;
+  // The row under the field renders only when it has something to say — no reserved empty space.
+  const showHint = Boolean(hint) && (!hasError || !hideHintOnError);
+  const showErrorText = hasError && !hideErrorMessage;
 
   return (
     <div className={styles.controller}>
@@ -43,7 +47,7 @@ const Input = ({
           id={inputId}
           name={name}
           aria-invalid={hasError}
-          aria-describedby={inputId ? `${inputId}-error` : undefined}
+          aria-describedby={showErrorText ? errorId : undefined}
         />
         {icon && (
           <button type="button" className={styles['icon-button']} onClick={onIconClick}>
@@ -51,22 +55,16 @@ const Input = ({
           </button>
         )}
       </div>
-      <div className={styles.sub}>
-        {hint && (!hasError || !hideHintOnError) && (
-          <span className={styles.hint}>{hint}</span>
-        )}
-        {
-          (
-            !hideErrorMessage && (
-              !hideHintOnError || (hideHintOnError && hasError)
-            )
-          ) && (
-            <span className={styles['controller-error']} id={inputId ? `${inputId}-error` : undefined}>
+      {(showHint || showErrorText) && (
+        <div className={styles.sub}>
+          {showHint && <span className={styles.hint}>{hint}</span>}
+          {showErrorText && (
+            <span className={styles['controller-error']} id={errorId}>
               {error}
             </span>
-          )
-        }
-      </div>
+          )}
+        </div>
+      )}
     </div>
   );
 };

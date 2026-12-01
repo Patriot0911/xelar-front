@@ -38,14 +38,18 @@ const ProfileModal = ({ onClose, ...props }: IProfileModalProps) => {
         <ProfileUserInfo
           meData={meData}
           action={
-            <Button
-              variant="ghost"
-              size="sm"
-              leftIcon={<LuLogOut size={14} />}
-              onClick={() => setIsLogoutConfirmOpen(true)}
-            >
-              Sign out
-            </Button>
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                leftIcon={<LuLogOut size={14} />}
+                onClick={() => setIsLogoutConfirmOpen(true)}
+              >
+                Sign out
+              </Button>
+              {/* Custom header (no ModalHeader) — the close button goes into its action slot. */}
+              <Modal.CloseButton />
+            </>
           }
         />
         <ProfileTabNav activeTab={activeTab} onTabChange={setActiveTab} />

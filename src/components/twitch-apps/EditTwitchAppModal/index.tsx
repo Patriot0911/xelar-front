@@ -61,7 +61,6 @@ const EditTwitchAppModal = ({ appId, ...props }: IEditTwitchAppModalProps) => {
       isLoading={editTwitchAppMutation.isPending || isLoading}
     >
       <Modal.ModalHeader
-        category={'Integration · Twitch'}
         title={'Edit Twitch App'}
         description={'Change credentials based on your Twitch Developer Console.'}
       />
