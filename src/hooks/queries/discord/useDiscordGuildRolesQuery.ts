@@ -10,7 +10,6 @@ const useDiscordGuildRolesQuery = (guildId: string | undefined) => {
     queryFn: () => DiscordService.getGuildRoles(guildId!),
     enabled: !!guildId,
     staleTime: 10 * 60 * 1000,
-    retry: false,
   });
 };
 

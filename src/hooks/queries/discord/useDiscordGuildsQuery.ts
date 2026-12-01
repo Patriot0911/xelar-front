@@ -7,7 +7,6 @@ const useDiscordGuildsQuery = () => {
   return useSuspenseQuery<IDiscordGuildModel[]>({
     queryKey: [DiscordQueryKey.Guilds],
     queryFn: DiscordService.getGuilds,
-    retry: false,
   });
 };
 

@@ -10,7 +10,6 @@ const useDiscordGuildChannelsQuery = (guildId: string | undefined) => {
     queryFn: () => DiscordService.getGuildChannels(guildId!),
     enabled: !!guildId,
     staleTime: 10 * 60 * 1000,
-    retry: false,
   });
 };
 

@@ -13,7 +13,6 @@ const useGuildBotNotificationsQuery = (discordGuildId: string, page: number) => 
     }),
     placeholderData: (prev) => prev,
     enabled: !!discordGuildId,
-    retry: false,
   });
 };
 

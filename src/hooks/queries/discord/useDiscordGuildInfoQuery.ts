@@ -8,7 +8,6 @@ const useDiscordGuildInfoQuery = (guildId: string) => {
     queryKey: [DiscordQueryKey.GuildInfo, guildId],
     queryFn: () => DiscordService.getGuildInfo(guildId),
     staleTime: 5 * 60 * 1000,
-    retry: false,
   });
 };
 
