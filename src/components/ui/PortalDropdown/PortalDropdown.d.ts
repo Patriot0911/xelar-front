@@ -16,4 +16,10 @@ export interface IPortalDropdownProps {
    * room above, the dropdown opens upwards. Default 260.
    */
   maxHeight?: number;
+  /**
+   * Called when anything outside the dropdown scrolls (page, modal body, table). Pass the close handler to
+   * dismiss the dropdown instead of letting it follow the anchor. Without it the dropdown re-positions.
+   * Scrolling inside the dropdown itself never triggers it.
+   */
+  onScrollOutside?: () => void;
 }

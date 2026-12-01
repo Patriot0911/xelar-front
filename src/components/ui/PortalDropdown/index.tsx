@@ -25,9 +25,13 @@ const PortalDropdown = ({
   contentRef,
   offset = 6,
   maxHeight = 260,
+  onScrollOutside,
 }: IPortalDropdownProps) => {
   const [position, setPosition] = useState<IPosition | null>(null);
   const frameRef = useRef<number>(0);
+  // Latest handler without re-subscribing the listeners on every render (it's usually an inline closure).
+  const onScrollOutsideRef = useRef(onScrollOutside);
+  onScrollOutsideRef.current = onScrollOutside;
 
   useLayoutEffect(() => {
     if (!isOpen) {
@@ -52,21 +56,33 @@ const PortalDropdown = ({
 
     measure();
 
-    // Re-measure on scroll (any scroll container, hence capture) / resize so the position stays in sync
+    // Re-measure on resize / scroll so the position stays in sync
     const onUpdate = () => {
       cancelAnimationFrame(frameRef.current);
       frameRef.current = requestAnimationFrame(measure);
     };
 
-    window.addEventListener('scroll', onUpdate, true);
+    // Capture phase: scroll doesn't bubble, and it can come from any container (page, modal body, table).
+    const onScroll = (event: Event) => {
+      const target = event.target as Node | null;
+      // Scrolling the list itself (long option lists) is not a reason to move or close it.
+      if (target && contentRef?.current?.contains(target)) return;
+      if (onScrollOutsideRef.current) {
+        onScrollOutsideRef.current();
+        return;
+      }
+      onUpdate();
+    };
+
+    window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', onUpdate);
 
     return () => {
-      window.removeEventListener('scroll', onUpdate, true);
+      window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onUpdate);
       cancelAnimationFrame(frameRef.current);
     };
-  }, [isOpen, anchorRef, offset, maxHeight]);
+  }, [isOpen, anchorRef, contentRef, offset, maxHeight]);
 
   if (!isOpen || !position || typeof window === 'undefined') return null;
 

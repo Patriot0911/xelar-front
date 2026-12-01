@@ -249,7 +249,7 @@ Reusable "edit a few values" dialog. The caller describes the fields, passes a z
 ```
 
 ### `PortalDropdown` — `ui/PortalDropdown`
-Renders `children` in a portal (`position: fixed`) aligned to `anchorRef` while `isOpen`, tracking scroll / resize; opens upwards when there's less than `maxHeight` (default 260) below the anchor and more room above (`data-placement="top" | "bottom"` on the wrapper). Props: `anchorRef`, `isOpen`, `children`, `contentRef` (the wrapper — add it to `useOnClickOutside`, which accepts an array of refs, since the content is outside the anchor's tree), `offset` (default 6), `maxHeight`. Used by `Select` (`SelectArea`); use it for any popover that must escape `overflow: hidden` or a scrolling container such as a modal body.
+Renders `children` in a portal (`position: fixed`) aligned to `anchorRef` while `isOpen`, tracking scroll / resize; opens upwards when there's less than `maxHeight` (default 260) below the anchor and more room above (`data-placement="top" | "bottom"` on the wrapper). Props: `anchorRef`, `isOpen`, `children`, `contentRef` (the wrapper — add it to `useOnClickOutside`, which accepts an array of refs, since the content is outside the anchor's tree), `offset` (default 6), `maxHeight`, `onScrollOutside` (called when anything outside the dropdown scrolls — pass the close handler to dismiss instead of following the anchor; scrolling the dropdown itself is ignored). Used by `Select` (closes on outside scroll) (`SelectArea`); use it for any popover that must escape `overflow: hidden` or a scrolling container such as a modal body.
 
 ---
 
