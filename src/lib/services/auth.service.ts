@@ -1,10 +1,27 @@
 import axios from 'axios';
 import { apiClient, apiConfig } from '../api-client';
 import { expectArray, expectObject } from '@/lib/errors';
-import { IAuthMeResponse, IAuthResponseModel, ILoginByEmailModel, IRegisterByEmailModel, ISessionModel, IUpdateProfilePayload } from '../models/auth';
+import {
+  IAuthMeResponse,
+  IAuthResponseModel,
+  ILoginByEmailModel,
+  IOAuthCallbackPayload,
+  IOAuthStartResponse,
+  IRegisterByEmailModel,
+  ISessionModel,
+  IUpdateProfilePayload,
+  TOAuthIntent,
+  TOAuthProvider,
+} from '../models/auth';
 
 export const REFRESH_TOKEN_KEY = 'refresh_token';
 export const ACCESS_TOKEN_KEY = 'access_token';
+
+const OAUTH_START_PATHS: Record<string, string | undefined> = {
+  'discord:login': '/api/auth/discord/start',
+  'discord:link': '/api/auth/discord/link/start',
+  'twitch:link': '/api/auth/twitch/link/start',
+};
 
 export enum AuthQueryKey {
   Me = 'me',
@@ -47,8 +64,16 @@ class AuthService {
     });
   }
 
-  static discordCallback(code: string): Promise<IAuthResponseModel> {
-    return apiClient.get(`/api/auth/discord/authorize?code=${code}`);
+  static startOAuth(provider: TOAuthProvider, intent: TOAuthIntent): Promise<IOAuthStartResponse> {
+    const path = OAUTH_START_PATHS[`${provider}:${intent}`];
+    if (!path) {
+      return Promise.reject(new Error(`Unsupported OAuth flow: ${provider} ${intent}`));
+    }
+    return apiClient.post(path).then(expectObject<IOAuthStartResponse>(path));
+  }
+
+  static discordCallback({ code, state }: IOAuthCallbackPayload): Promise<IAuthResponseModel> {
+    return apiClient.get('/api/auth/discord/authorize', { params: { code, state } });
   }
 
   static loginByEmail(payload: ILoginByEmailModel): Promise<IAuthResponseModel> {
@@ -83,12 +108,12 @@ class AuthService {
     return apiClient.delete('/api/auth/discord/unlink');
   }
 
-  static linkDiscord(code: string): Promise<void> {
-    return apiClient.post('/api/auth/discord/link', { code });
+  static linkDiscord(payload: IOAuthCallbackPayload): Promise<void> {
+    return apiClient.post('/api/auth/discord/link', payload);
   }
 
-  static linkTwitch(code: string): Promise<void> {
-    return apiClient.get(`/api/auth/twitch/link?code=${code}`);
+  static linkTwitch(payload: IOAuthCallbackPayload): Promise<void> {
+    return apiClient.post('/api/auth/twitch/link', payload);
   }
 
   static unlinkTwitch(): Promise<void> {

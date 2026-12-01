@@ -5,14 +5,11 @@ import { FaDiscord, FaTwitch } from 'react-icons/fa';
 import useUnlinkDiscordMutation from '@/hooks/mutations/auth/useUnlinkDiscordMutation';
 import useUnlinkTwitchMutation from '@/hooks/mutations/auth/useUnlinkTwitchMutation';
 import useSetTwitchPersonalAuthMutation from '@/hooks/mutations/auth/useSetTwitchPersonalAuthMutation';
+import useStartOAuthMutation from '@/hooks/mutations/auth/useStartOAuthMutation';
 import Button from '@/components/ui/buttons/Button';
 import styles from './styles.module.scss';
 import useMeQuery from '@/hooks/queries/auth/useMeQuery';
 
-export const DISCORD_LINK_INTENT_KEY = 'xelar_discord_link_intent';
-
-const DISCORD_INITIATE_URL = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'}/api/auth/discord`;
-const TWITCH_INITIATE_URL = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'}/api/auth/twitch`;
 
 const ServicesTab = () => {
   const { data: meData } = useMeQuery();
@@ -22,18 +19,14 @@ const ServicesTab = () => {
   const isDiscordLinked = !!meData?.discordId;
   const isTwitchLinked = !!meData?.twitchLogin;
 
+  const startOAuthMutation = useStartOAuthMutation();
+
   const handleLinkDiscord = () => {
-    localStorage.setItem(DISCORD_LINK_INTENT_KEY, '1');
-    const form = document.createElement('form');
-    form.method = 'post';
-    form.action = DISCORD_INITIATE_URL;
-    document.body.appendChild(form);
-    form.submit();
-    document.body.removeChild(form);
+    startOAuthMutation.mutate({ provider: 'discord', intent: 'link' });
   };
 
   const handleLinkTwitch = () => {
-    window.location.href = TWITCH_INITIATE_URL;
+    startOAuthMutation.mutate({ provider: 'twitch', intent: 'link' });
   };
 
   return (
@@ -69,6 +62,7 @@ const ServicesTab = () => {
             variant="secondary"
             size="sm"
             leftIcon={<LuLink size={12} />}
+            isLoading={startOAuthMutation.isPending}
             onClick={handleLinkDiscord}
           >
             Connect
@@ -117,6 +111,7 @@ const ServicesTab = () => {
             variant="secondary"
             size="sm"
             leftIcon={<LuLink size={12} />}
+            isLoading={startOAuthMutation.isPending}
             onClick={handleLinkTwitch}
           >
             Connect

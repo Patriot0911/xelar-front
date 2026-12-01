@@ -136,7 +136,7 @@ Component ──► use<Thing>Query / use<Action>Mutation ──► <Resource>Se
 
 **`apiClient`** (`lib/api-client.ts`)
 - Adds `Authorization: Bearer <token>` from `AuthService`.
-- On `401` it refreshes the token once, queues parallel requests while refreshing, and dispatches `logout()` if the refresh fails.
+- On `401` it refreshes the token once, queues parallel requests while refreshing, and dispatches `logout()` if the refresh fails. Refresh tokens are single-use (rotated by the API), and all tabs share one in `localStorage`: if a refresh is refused but another tab has meanwhile stored a newer refresh token (checked again after 750 ms), the refresh is retried once with it (`refreshTokensAcrossTabs`).
 - Unwraps the backend envelope `{ status, message, data }` → resolves with **`data` directly**. Service return types are therefore the payload type, not `AxiosResponse`.
 - Rejects with an **`ApiError`** (`lib/errors/api-error.ts`) — never a raw Axios error or backend body. `error.message` is always safe to show.
 
@@ -199,7 +199,8 @@ Never thrown or toasted: `unauthorized` (api-client refreshes or logs out), `can
 - `AuthGuard` (in route layouts) waits while status is `init`, then redirects: dashboard → `/auth` for guests; `guestOnly` (auth pages) → `/dashboard` for signed-in users.
 - The current user, including `permissions`, comes from `useMeQuery()` (enabled only when authenticated).
 - `PermissionGuard` / `useHasPermission` check `Permission` values; `ADMIN` passes every check. The sidebar hides items via `useNavSections` using `requiredPermissions` in `components/dashboard/nav-data.ts`.
-- Discord sign-in is a plain `<form method="post">` to `${NEXT_PUBLIC_API_URL}/api/auth/discord`; Discord redirects back to `/auth/discord/callback`, which exchanges the code (or links the account if a link intent is stored in `localStorage`).
+- **OAuth (Discord sign-in, Discord / Twitch linking)** always starts through `useStartOAuthMutation({ provider, intent })` → `lib/oauth.ts` `startOAuth`: the API returns `{ url, state }` (`POST /api/auth/discord/start`, `/discord/link/start`, `/twitch/link/start`), the pending flow `{ provider, intent, state }` is saved in **`sessionStorage`** (`xelar_oauth_pending`), then the tab navigates to `url`. Never link to a provider authorize URL or post a form to the API directly.
+- The callback pages call `takePendingOAuth(provider, state)`: it returns the saved flow only if the callback's `state` matches, and clears it either way. No match → `OAUTH_STATE_MISMATCH_MESSAGE` (`lib/constants/oauth.ts`) and no API call. Login vs link comes from the saved flow; `code` and `state` both go to the API, which checks the state once more.
 
 ## Styling system
 

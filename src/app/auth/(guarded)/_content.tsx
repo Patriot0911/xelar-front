@@ -6,9 +6,9 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import FormInput from '@/components/ui/FormInput';
-import DiscordButton from '@/components/ui/buttons/DiscordButton';
 import Button from '@/components/ui/buttons/Button';
 import { AuthWrapper } from '@/components/auth/AuthWrapper';
+import DiscordSignInButton from '@/components/auth/DiscordSignInButton';
 import { LuArrowRight, LuEye, LuEyeOff } from 'react-icons/lu';
 import { TSignInForm, TSignUpForm, signInSchema, signUpSchema } from './auth.scheme';
 import useLoginByEmailMutation from '@/hooks/mutations/auth/useLoginByEmailMutation';
@@ -26,7 +26,6 @@ import {
 
 import styles from './styles.module.scss';
 
-const DISCORD_AUTH_URL = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'}/api/auth/discord`;
 
 function SignInForm() {
   const router = useRouter();
@@ -270,12 +269,11 @@ export function AuthPageContent() {
             </AnimatePresence>
           </AnimatedHeight>
 
-          <form method="post" action={DISCORD_AUTH_URL} style={{ width: '100%' }}>
-            <DiscordButton
-              type="submit"
+          <div style={{ width: '100%' }}>
+            <DiscordSignInButton
               label={mode === 'sign-up' ? 'Sign up with Discord' : 'Sign in with Discord'}
             />
-          </form>
+          </div>
 
           <div className={styles.divider}>or with email</div>
 

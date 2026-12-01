@@ -50,7 +50,7 @@ Environment variables (see `.env.example`):
 
 | Variable | Used for |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | Base URL of the `api` service (Axios `baseURL`, Discord OAuth form action) |
+| `NEXT_PUBLIC_API_URL` | Base URL of the `api` service (Axios `baseURL`) |
 | `NEXT_PUBLIC_URL` | Public URL of this site — `metadataBase`, canonical URLs, sitemap, JSON-LD |
 | `NEXT_PUBLIC_DISCORD_BOT_CLIENT_ID` | Builds the "invite bot" URL (`lib/constants/discord-bot-invite.ts`); invite buttons are hidden when it is empty |
 

@@ -7,8 +7,10 @@ import styles from './page.module.scss';
 import { useAppDispatch } from '@/hooks/redux';
 import useDiscordCodeMutation from '@/hooks/mutations/auth/useDiscordCodeMutation';
 import useLinkDiscordMutation from '@/hooks/mutations/auth/useLinkDiscordMutation';
-import { DISCORD_LINK_INTENT_KEY } from '@/components/dashboard/DashboardUserCard/ProfileModal/tabs/ServicesTab';
 import Loading from '@/components/ui/Loading';
+import { takePendingOAuth } from '@/lib/oauth';
+import { OAUTH_STATE_MISMATCH_MESSAGE } from '@/lib/constants/oauth';
+import { TOAuthIntent } from '@/lib/models/auth';
 
 type Status = 'loading' | 'success' | 'error';
 
@@ -22,35 +24,40 @@ export function DiscordCallbackContent() {
 
   const [status, setStatus] = useState<Status>('loading');
   const [errorMsg, setErrorMsg] = useState('');
+  const [intent, setIntent] = useState<TOAuthIntent | null>(null);
   const called = useRef(false);
-
-  const isLinkIntent = useRef(
-    typeof window !== 'undefined' && !!localStorage.getItem(DISCORD_LINK_INTENT_KEY)
-  );
 
   useEffect(() => {
     if (called.current) return;
     called.current = true;
 
     const code = searchParams.get('code');
+    const state = searchParams.get('state');
     const error = searchParams.get('error');
+    // Login vs link comes from the flow this tab started, never from the URL.
+    const pending = takePendingOAuth('discord', state);
 
     if (error || !code) {
-      localStorage.removeItem(DISCORD_LINK_INTENT_KEY);
       setStatus('error');
       setErrorMsg(error === 'access_denied' ? 'Access denied by Discord.' : 'Missing authorization code.');
       return;
     }
 
-    if (isLinkIntent.current) {
-      localStorage.removeItem(DISCORD_LINK_INTENT_KEY);
-      linkDiscordMutation.mutate(code);
+    if (!pending || !state) {
+      setStatus('error');
+      setErrorMsg(OAUTH_STATE_MISMATCH_MESSAGE);
+      return;
+    }
+
+    setIntent(pending.intent);
+    if (pending.intent === 'link') {
+      linkDiscordMutation.mutate({ code, state });
     } else {
-      discordCodeMutation.mutate(code);
+      discordCodeMutation.mutate({ code, state });
     }
   }, [searchParams, dispatch, router]);
 
-  const activeMutation = isLinkIntent.current ? linkDiscordMutation : discordCodeMutation;
+  const activeMutation = intent === 'link' ? linkDiscordMutation : discordCodeMutation;
 
   useEffect(() => {
     if (activeMutation.isPending || activeMutation.isIdle) return;
@@ -89,7 +96,7 @@ export function DiscordCallbackContent() {
           <Loading
             type="card"
             tone="discord"
-            title={isLinkIntent.current ? 'Linking Discord…' : 'Connecting Discord…'}
+            title={intent === 'link' ? 'Linking Discord…' : 'Connecting Discord…'}
             description="Verifying your account, hold on."
           />
         )}

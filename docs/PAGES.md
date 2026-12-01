@@ -84,19 +84,19 @@ Key details:
 
 - Layout: `AuthWrapper` (two-column grid: form panel + `AuthVisual`, aura background). `AuthWrapper.Content` takes an optional `footer`.
 - A tab switch (`sign-in` / `sign-up`, default `sign-up`) controls the headline, the Discord button label and which form is shown.
-- **Discord**: `<form method="post" action={NEXT_PUBLIC_API_URL + '/api/auth/discord'}>` with `DiscordButton`.
+- **Discord**: `DiscordSignInButton` (starts the OAuth flow with a `state`, see [STRUCTURE.md → Auth flow](./STRUCTURE.md#auth-flow)).
 - **Email**: `SignInForm` / `SignUpForm` — react-hook-form + zod (`auth.scheme.ts`), `FormInput`, `Button`; mutations `useLoginByEmailMutation` / `useRegisterByEmailMutation`; redirect to `/dashboard` on success.
 - **Animation** (`auth.motion.ts`): the active-tab pill slides via a shared `layoutId`; headline, form and footer hint swap with direction-aware `AnimatePresence` transitions; `AnimatedHeight` smooths the panel height change; `MotionConfig reducedMotion="user"` respects OS settings.
 
 ## `/auth/discord`
 
-Server page: `AuthWrapper` + `AuthWrapper.DiscordHeadline` + a Discord-only POST form.
+Server page: `AuthWrapper` + `AuthWrapper.DiscordHeadline` + `DiscordSignInButton` (client). The Discord bot's "connect" buttons link here.
 
 ## `/auth/discord/callback` and `/auth/twitch/callback`
 
-`page.tsx` wraps `_content.tsx` in `<Suspense>` (needed for `useSearchParams`). The client body reads `code` / `error` from the query string once (ref-guarded), then:
-- Discord: if a link intent (`DISCORD_LINK_INTENT_KEY` in `localStorage`, set from the profile's Services tab) exists → `useLinkDiscordMutation`, otherwise sign in via `useDiscordCodeMutation`.
-- Twitch: `useLinkTwitchMutation`.
+`page.tsx` wraps `_content.tsx` in `<Suspense>` (needed for `useSearchParams`). The client body reads `code` / `state` / `error` from the query string once (ref-guarded) and takes the pending flow with `takePendingOAuth`. A missing or mismatching `state` shows `OAUTH_STATE_MISMATCH_MESSAGE` without calling the API. Then:
+- Discord: the saved intent `link` (started from the profile's Services tab) → `useLinkDiscordMutation`, `login` → `useDiscordCodeMutation`; both send `{ code, state }`.
+- Twitch: only `link` is valid → `useLinkTwitchMutation({ code, state })`.
 
 Each shows loading / success / error states and redirects with a timer.
 

@@ -374,6 +374,7 @@ Tables keep their own skeleton rows (`Table isLoading`); use `Loading` for every
 | `AuthWrapper` | Auth page grid. Compound: `AuthWrapper.Content` (form panel, optional `footer`), `AuthWrapper.DiscordHeadline` |
 | `AuthVisual` | Animated "twitch.tv → Xelar → discord" card (hidden under 768px). Also used in the welcome hero |
 | `AuthBgEffects` | Fixed aura + grid background. Also used on the welcome page |
+| `DiscordSignInButton` | Client. `DiscordButton` that starts Discord sign-in through `useStartOAuthMutation` (OAuth `state`); optional `label`. Use it for every Discord sign-in entry point |
 
 ---
 

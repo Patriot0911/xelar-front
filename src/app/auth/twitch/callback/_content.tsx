@@ -6,6 +6,8 @@ import { LuCheck, LuX, LuArrowLeft } from 'react-icons/lu';
 import styles from './page.module.scss';
 import useLinkTwitchMutation from '@/hooks/mutations/auth/useLinkTwitchMutation';
 import Loading from '@/components/ui/Loading';
+import { takePendingOAuth } from '@/lib/oauth';
+import { OAUTH_STATE_MISMATCH_MESSAGE } from '@/lib/constants/oauth';
 
 type Status = 'loading' | 'success' | 'error';
 
@@ -24,7 +26,9 @@ export function TwitchCallbackContent() {
     called.current = true;
 
     const code = searchParams.get('code');
+    const state = searchParams.get('state');
     const error = searchParams.get('error');
+    const pending = takePendingOAuth('twitch', state);
 
     if (error || !code) {
       setStatus('error');
@@ -32,7 +36,13 @@ export function TwitchCallbackContent() {
       return;
     }
 
-    linkTwitchMutation.mutate(code);
+    if (pending?.intent !== 'link' || !state) {
+      setStatus('error');
+      setErrorMsg(OAUTH_STATE_MISMATCH_MESSAGE);
+      return;
+    }
+
+    linkTwitchMutation.mutate({ code, state });
   }, [searchParams]);
 
   useEffect(() => {

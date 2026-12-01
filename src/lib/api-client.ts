@@ -1,5 +1,5 @@
 import axios, { AxiosResponse } from 'axios';
-import AuthService from './services/auth.service';
+import AuthService, { REFRESH_TOKEN_KEY } from './services/auth.service';
 import { IGenericAxiosResponse } from './models/generic-response.model';
 import { IAuthResponseModel } from './models/auth';
 import { getGlobalStore } from '../store/storeRef';
@@ -8,6 +8,31 @@ import { toApiError } from './errors/api-error';
 
 let isRefreshing = false;
 let queue: (() => void)[] = [];
+
+const CROSS_TAB_REFRESH_WAIT_MS = 750;
+
+/**
+ * Refresh tokens are single-use: the API rotates them and refuses an already-used one. All tabs share
+ * the refresh token in localStorage, so when two tabs refresh at once the slower one is refused. If
+ * another tab has stored a newer token by then (or shortly after), retry once with it instead of
+ * signing the user out.
+ */
+async function refreshTokensAcrossTabs(): Promise<IAuthResponseModel> {
+  const usedToken = localStorage.getItem(REFRESH_TOKEN_KEY);
+  try {
+    return await AuthService.refreshToken();
+  } catch (err) {
+    let latest = localStorage.getItem(REFRESH_TOKEN_KEY);
+    if (latest === usedToken) {
+      await new Promise((resolve) => setTimeout(resolve, CROSS_TAB_REFRESH_WAIT_MS));
+      latest = localStorage.getItem(REFRESH_TOKEN_KEY);
+    }
+    if (latest && latest !== usedToken) {
+      return AuthService.refreshToken();
+    }
+    throw err;
+  }
+}
 
 export const apiConfig = {
   baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -47,7 +72,7 @@ apiClient.interceptors.response.use(
     isRefreshing = true;
 
     try {
-      const { data: { data, } } = <IGenericAxiosResponse<IAuthResponseModel>> (await AuthService.refreshToken() as unknown);
+      const { data: { data, } } = <IGenericAxiosResponse<IAuthResponseModel>> (await refreshTokensAcrossTabs() as unknown);
 
       AuthService.updateTokens(data.tokens.accessToken, data.tokens.refreshToken);
       queue.forEach((cb) => cb());

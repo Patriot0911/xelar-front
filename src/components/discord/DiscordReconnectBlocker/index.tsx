@@ -1,9 +1,13 @@
+'use client';
+
 import { LuUnplug } from 'react-icons/lu';
+import useStartOAuthMutation from '@/hooks/mutations/auth/useStartOAuthMutation';
+
 import styles from './styles.module.scss';
 
-const DISCORD_AUTH_URL = `${process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001'}/api/auth/discord`;
-
 const DiscordReconnectBlocker = () => {
+  const startOAuthMutation = useStartOAuthMutation();
+
   return (
     <div className={styles.blocker}>
       <div className={styles.card}>
@@ -14,11 +18,14 @@ const DiscordReconnectBlocker = () => {
         <p className={styles.description}>
           Your Discord access has expired or was revoked. Reconnect your Discord account to continue.
         </p>
-        <form method="post" action={DISCORD_AUTH_URL}>
-          <button type="submit" className={styles.button}>
-            Reconnect Discord
-          </button>
-        </form>
+        <button
+          type="button"
+          className={styles.button}
+          disabled={startOAuthMutation.isPending}
+          onClick={() => startOAuthMutation.mutate({ provider: 'discord', intent: 'login' })}
+        >
+          Reconnect Discord
+        </button>
       </div>
     </div>
   );

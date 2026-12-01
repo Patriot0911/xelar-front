@@ -5,3 +5,4 @@ export * from './session.model';
 export * from './update-profile.model';
 export * from './login-email.model';
 export * from './register-email.model';
+export * from './oauth.model';
