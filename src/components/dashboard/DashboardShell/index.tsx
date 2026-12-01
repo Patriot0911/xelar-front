@@ -3,7 +3,6 @@ import styles from './styles.module.scss';
 import DashboardBgEffects from '../DashboardBgEffects';
 import {
   DashboardMobileNav,
-  DashboardTopBar,
   DashboardSidebar,
 } from './components';
 
@@ -14,7 +13,6 @@ const DashboardShell = ({ children }: PropsWithChildren) => {
 
       <DashboardSidebar />
       <div className={styles.content}>
-        <DashboardTopBar />
         <main className={styles.main}>{children}</main>
       </div>
 
