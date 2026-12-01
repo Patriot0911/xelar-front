@@ -85,12 +85,11 @@ const Select = <O extends ISelectOption<string, string>>({
 
         <div
           ref={anchorRef}
-          className={cn(
-            styles['controller-select'],
-            touched && !hasError && styles['controller-select__touched'],
-            hasError && styles['controller-select__error'],
-            disabled && styles['controller-select__disabled']
-          )}
+          className={styles['controller-select']}
+          data-state={hasError ? 'error' : touched ? 'valid' : undefined}
+          // The list lives in a portal, so focus leaves the field while it's open — keep the focus look.
+          data-open={isOpen || undefined}
+          data-disabled={disabled || undefined}
         >
           {children}
           {!hasValue && <span className={styles.placeholder}>{placeholder}</span>}

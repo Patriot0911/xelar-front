@@ -35,6 +35,50 @@
   box-shadow: none;
 }
 
+@mixin valid {
+  border-color: var(--ok-ring);
+}
+
+// The whole field box with every state, driven by data attributes set from TS (`getFieldFeedback`):
+//   data-state="valid" | "error"   — feedback after validation
+//   data-open="true"               — a popover (select list) belongs to this field and is open
+//   data-disabled="true"
+// Priority, highest first: disabled > error > focus / open > valid > hover > idle.
+// Every rule of a higher state also covers `:hover` (and error covers focus), so the order below decides —
+// not selector specificity. Use this instead of composing the single-state mixins by hand.
+@mixin control {
+  @include surface;
+
+  &:hover {
+    @include hover;
+  }
+
+  &[data-state='valid'],
+  &[data-state='valid']:hover {
+    @include valid;
+  }
+
+  &:focus-within,
+  &:focus-within:hover,
+  &[data-open='true'],
+  &[data-open='true']:hover {
+    @include focus;
+  }
+
+  &[data-state='error'],
+  &[data-state='error']:hover,
+  &[data-state='error']:focus-within,
+  &[data-state='error'][data-open='true'] {
+    @include error;
+  }
+
+  &[data-disabled='true'],
+  &[data-disabled='true']:hover {
+    @include disabled;
+    cursor: default;
+  }
+}
+
 // Field label above the control: mono caps. --ink-1, not --ink-2 — 10.5px on the modal surface needs the contrast.
 @mixin label {
   font-family: var(--font-mono);
@@ -44,9 +88,19 @@
   color: var(--ink-1);
 }
 
+// The text the user types / picks — one face for every field (inputs, textareas, the message editor,
+// select value, search boxes). Mono stays for labels only.
+@mixin value-text {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.4;
+  color: var(--ink-0);
+}
+
 @mixin placeholder {
   color: var(--ink-2);
-  letter-spacing: 0.04em;
 }
 
 // "Optional" chip next to a label
@@ -82,8 +136,10 @@
   &::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--neon) 35%, transparent); }
 }
 
-// Option row inside a popover
+// Option row inside a popover — same text face as the field value
 @mixin option {
+  font-family: var(--font-body);
+  font-size: 13px;
   border-radius: calc(var(--radius-sm) - 2px);
   color: var(--ink-1);
   transition: background 0.1s, color 0.1s;

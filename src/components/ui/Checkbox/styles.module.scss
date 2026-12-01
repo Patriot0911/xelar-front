@@ -1,4 +1,8 @@
 .root {
+  // Containing block for the hidden input. Without it the input is positioned against the nearest
+  // positioned ancestor (e.g. the modal shell with `overflow: hidden`), and focusing it on click scrolls
+  // that ancestor — the whole modal content jumps out of view.
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -14,6 +18,8 @@
 // Visually hidden, still focusable
 .input {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   margin: -1px;
@@ -71,4 +77,24 @@
 .hint {
   font-size: 11.5px;
   color: var(--ink-2);
+}
+
+// ── Sizes ──────────────────────────────────────────────────────────────────────
+
+.sm {
+  gap: 6px;
+
+  .box {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+  }
+
+  .label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-1);
+  }
 }

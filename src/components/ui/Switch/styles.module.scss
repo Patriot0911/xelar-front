@@ -15,15 +15,7 @@
 // A setting of its own — glass row like a form field
 .row {
   padding: 8px 12px;
-  @include field.surface;
-
-  &:hover:not(.switchRowDisabled) {
-    @include field.hover;
-  }
-
-  &:focus-within {
-    @include field.focus;
-  }
+  @include field.control;
 }
 
 // Inside a form block — no frame, smaller label

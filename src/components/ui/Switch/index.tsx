@@ -7,7 +7,10 @@ import styles from './styles.module.scss';
 
 const Switch = ({ checked, onChange, label, hint, disabled, variant = 'row', className }: ISwitchProps) => {
   return (
-    <label className={cn(styles.switchRow, styles[variant], disabled && styles.switchRowDisabled, className)}>
+    <label
+      className={cn(styles.switchRow, styles[variant], disabled && styles.switchRowDisabled, className)}
+      data-disabled={disabled || undefined}
+    >
       <button
         type="button"
         role="switch"

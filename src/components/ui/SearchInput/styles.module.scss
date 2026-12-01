@@ -1,3 +1,5 @@
+@use '../../../styles/abstracts/field';
+
 .root {
   position: relative;
   display: flex;
@@ -5,16 +7,8 @@
   width: 320px;
   max-width: 100%;
   height: var(--control-height-sm);
-  border-radius: var(--radius-sm);
-  background: rgba(8, 10, 28, 0.55);
-  border: 1px solid var(--line-strong);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  transition: border-color 0.15s, box-shadow 0.15s;
-
-  &:focus-within {
-    border-color: color-mix(in srgb, var(--neon) 50%, transparent);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 3px var(--neon-soft);
-  }
+  // Same box and states as form fields
+  @include field.control;
 
   @media (max-width: 576px) {
     width: 100%;
@@ -42,11 +36,10 @@
   outline: none;
   background: transparent;
   color: var(--ink-0);
-  font-family: var(--font-body);
-  font-size: 13.5px;
+  @include field.value-text;
 
   &::placeholder {
-    color: var(--ink-3);
+    @include field.placeholder;
   }
 
   // Native clear button duplicates ours.

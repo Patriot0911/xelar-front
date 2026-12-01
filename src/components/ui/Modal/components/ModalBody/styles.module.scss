@@ -7,9 +7,46 @@
   padding: 18px 24px 10px;
 }
 
+.scrollFrame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .scrollable {
   max-height: calc(100vh - 220px);
   max-height: calc(100dvh - 220px);
   overflow-y: auto;
   @include field.popover-scrollbar;
+}
+
+// Scroll shadows — a soft fade of the modal's own depth at the edge that has more content behind it
+.shadow {
+  position: absolute;
+  left: 0;
+  right: 6px; // leave the scrollbar uncovered
+  height: 20px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+
+  &[data-visible='true'] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.shadowTop {
+  top: 0;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--bg-0) 70%, transparent), transparent);
+  border-top: 1px solid var(--line); // reads as the edge the content slides under
+}
+
+.shadowBottom {
+  bottom: 0;
+  background: linear-gradient(to top, color-mix(in srgb, var(--bg-0) 70%, transparent), transparent);
 }

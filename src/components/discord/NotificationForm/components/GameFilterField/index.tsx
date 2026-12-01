@@ -128,7 +128,7 @@ const GameFilterField = () => {
         </div>
       )}
 
-      <div className={styles.inputWrap}>
+      <div className={styles.inputWrap} data-open={(isOpen && results.length > 0) || undefined}>
         <LuSearch size={14} className={styles.searchIcon} />
         <input
           className={styles.input}

@@ -3,6 +3,7 @@
 import { FieldValues, useController, useFormContext } from 'react-hook-form';
 import { IFormTextareaProps } from './FormTextarea';
 import { cn } from '@/lib/utils';
+import { getFieldFeedback } from '@/lib/field-feedback';
 import styles from './styles.module.scss';
 
 const FormTextarea = <T extends FieldValues>({
@@ -19,9 +20,13 @@ const FormTextarea = <T extends FieldValues>({
     fieldState: { error, isTouched, isDirty },
   } = useController({ name, control });
 
-  const hasValue = Boolean(field.value);
-  const showTouched = (isDirty || isTouched) && !error && hasValue;
-  const showError = error && (isSubmitted || isDirty || hasValue);
+  const { state } = getFieldFeedback({
+    hasError: Boolean(error),
+    hasValue: Boolean(field.value),
+    isDirty,
+    isTouched,
+    isSubmitted,
+  });
 
   return (
     <div className={styles['controller']}>
@@ -32,13 +37,9 @@ const FormTextarea = <T extends FieldValues>({
         )}
       </div>
       <div
-        className={cn(
-          className,
-          styles['controller-input'],
-          showTouched && styles['controller-input__touched'],
-          showError && styles['controller-input__error'],
-          props.disabled && styles['controller-input__disabled'],
-        )}
+        className={cn(className, styles['controller-input'])}
+        data-state={state}
+        data-disabled={props.disabled || undefined}
       >
         <textarea
           {...field}

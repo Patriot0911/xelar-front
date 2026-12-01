@@ -1,13 +1,13 @@
+@use '../../../../../styles/abstracts/field';
+
 .search {
   width: 100%;
   border: 0;
   background: transparent;
-  color: var(--ink-0);
-  font-size: 13px;
-  font-family: var(--font-body);
+  @include field.value-text;
   outline: none;
 
   &::placeholder {
-    color: var(--ink-3);
+    @include field.placeholder;
   }
 }

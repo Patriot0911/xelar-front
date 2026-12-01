@@ -28,25 +28,13 @@
     display: flex;
     align-items: stretch;
     padding: 10px 12px;
-    @include field.surface;
+    @include field.control;
 
-    &:hover:not(.controller-input__disabled) {
-      @include field.hover;
+    &[data-disabled='true'] textarea {
+      color: var(--ink-2);
     }
 
-    &:focus-within {
-      @include field.focus;
-    }
-
-    &__error,
-    &__error:focus-within {
-      @include field.error;
-    }
-
-    &__disabled {
-      @include field.disabled;
-
-      textarea {
+    textarea {
         color: var(--ink-2);
       }
     }
@@ -61,10 +49,7 @@
       background: transparent;
       border: 0;
       outline: 0;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--ink-0);
-      letter-spacing: 0.02em;
+      @include field.value-text;
       min-width: 0;
       resize: vertical;
       min-height: 70px;

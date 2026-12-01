@@ -83,6 +83,8 @@
   --danger-soft:   color-mix(in srgb, var(--status-error) 12%, transparent);
   --danger-ring:   color-mix(in srgb, var(--status-error) 45%, transparent);
   --danger-glow:   color-mix(in srgb, var(--status-error) 22%, transparent);
+  // Valid tint — a filled, changed and checked form field
+  --ok-ring:       color-mix(in srgb, var(--status-ok) 45%, transparent);
 
   // Service colors (extended)
   --telegram:     #29B6F6;

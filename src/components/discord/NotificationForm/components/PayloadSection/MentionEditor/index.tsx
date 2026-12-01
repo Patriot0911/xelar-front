@@ -6,6 +6,7 @@ import type { Path } from 'react-hook-form';
 import useDiscordGuildRolesQuery from '@/hooks/queries/discord/useDiscordGuildRolesQuery';
 import useDiscordGuildChannelsQuery from '@/hooks/queries/discord/useDiscordGuildChannelsQuery';
 import { cn } from '@/lib/utils';
+import { getFieldFeedback } from '@/lib/field-feedback';
 import type { TNotificationFormBase } from '../../../notification-form.scheme';
 import { buildContent, serialize, getCaretOffset, setCaretOffset, hasBlockNodes } from './mention-dom';
 import styles from './styles.module.scss';
@@ -105,9 +106,13 @@ const MentionEditor = ({
     document.execCommand('insertText', false, text);
   };
 
-  const hasValue = Boolean(value);
-  const showTouched = (isDirty || isTouched) && !error && hasValue;
-  const showError = error && (isSubmitted || isDirty || hasValue);
+  const { state } = getFieldFeedback({
+    hasError: Boolean(error),
+    hasValue: Boolean(value),
+    isDirty,
+    isTouched,
+    isSubmitted,
+  });
 
   return (
     <div className={styles.controller}>
@@ -115,13 +120,7 @@ const MentionEditor = ({
         <label htmlFor={name}>{label}</label>
         <span className={styles['flag-optional']}>Optional</span>
       </div>
-      <div
-        className={cn(
-          styles['controller-input'],
-          showTouched && styles['controller-input__touched'],
-          showError && styles['controller-input__error'],
-        )}
-      >
+      <div className={styles['controller-input']} data-state={state}>
         <div
           ref={editorRef}
           id={name}

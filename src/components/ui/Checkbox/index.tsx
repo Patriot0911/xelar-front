@@ -9,11 +9,11 @@ import styles from './styles.module.scss';
  * Neon checkbox (same box as the table column menu). A visually hidden native input keeps keyboard,
  * form and react-hook-form `register` support — pass `checked`/`onChange` or spread `register(name)`.
  */
-const Checkbox = forwardRef<HTMLInputElement, ICheckboxProps>(({ label, hint, className, disabled, ...props }, ref) => (
-  <label className={cn(styles.root, disabled && styles.disabled, className)}>
+const Checkbox = forwardRef<HTMLInputElement, ICheckboxProps>(({ label, hint, size = 'md', className, disabled, ...props }, ref) => (
+  <label className={cn(styles.root, styles[size], disabled && styles.disabled, className)}>
     <input ref={ref} type="checkbox" className={styles.input} disabled={disabled} {...props} />
     <span className={styles.box} aria-hidden>
-      <LuCheck size={11} strokeWidth={3} />
+      <LuCheck size={size === 'sm' ? 9 : 11} strokeWidth={3} />
     </span>
     {(label || hint) && (
       <span className={styles.text}>

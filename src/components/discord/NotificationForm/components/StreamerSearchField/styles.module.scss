@@ -24,20 +24,7 @@
   gap: 8px;
   min-height: var(--control-height-md);
   padding: 0 12px;
-  @include field.surface;
-
-  &:hover {
-    @include field.hover;
-  }
-
-  &:focus-within {
-    @include field.focus;
-  }
-}
-
-.inputWrapError,
-.inputWrapError:focus-within {
-  @include field.error;
+  @include field.control;
 }
 
 .searchIcon {
@@ -55,8 +42,7 @@
   background: transparent;
   border: 0;
   outline: 0;
-  font-size: 13px;
-  color: var(--ink-0);
+  @include field.value-text;
   min-width: 0;
 
   &::placeholder {
@@ -75,15 +61,13 @@
 }
 
 /* Selected card */
+// The chosen streamer replaces the search box — same field box and states (green once picked).
 .selectedCard {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 8px 10px 8px 12px;
-  border-radius: var(--radius-sm);
-  background: color-mix(in srgb, var(--neon) 10%, var(--glass-tint));
-  border: 1px solid color-mix(in srgb, var(--neon) 45%, transparent);
-  box-shadow: var(--glass-highlight), 0 0 16px color-mix(in srgb, var(--neon) 16%, transparent);
+  @include field.control;
 }
 
 .selectedAvatar {

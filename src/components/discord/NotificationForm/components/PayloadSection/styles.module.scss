@@ -41,6 +41,16 @@
 
 // ── Embed form ────────────────────────────────────────────────────────────────
 
+// Animated wrapper of the embed block (height / opacity driven by framer-motion)
+.embedCollapse {
+  display: flex;
+  flex-direction: column;
+
+  .root:not([data-embed-settled='true']) & {
+    overflow: hidden;
+  }
+}
+
 // A sub-panel inside the Message segment: one step up from the modal surface, with a neon edge on the left
 // like Notice — reads as "part of the message", not as another field.
 .embedForm {
@@ -62,24 +72,38 @@
   gap: 0.2rem;
 }
 
-.colorLabelRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 2px;
-}
-
 .colorLabelText {
   @include field.label;
+}
+
+.colorRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .colorPickerWrapper {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 200px;
+  max-width: 100%;
   min-height: var(--control-height-md);
   padding: 0 12px;
-  @include field.surface;
+  cursor: pointer;
+  @include field.control;
+}
+
+.colorPickerDisabled {
+
+  .colorInput {
+    opacity: 0.35;
+    cursor: default;
+  }
+
+  .colorHex {
+    color: var(--ink-2);
+  }
 }
 
 .colorInput {
@@ -111,23 +135,9 @@
 }
 
 .colorHex {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ink-1);
-  letter-spacing: 0.06em;
+  @include field.value-text;
 }
 
-.colorDisabled {
-  display: flex;
-  align-items: center;
-  min-height: var(--control-height-md);
-  padding: 0 12px;
-  @include field.surface;
-  @include field.disabled;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--ink-2);
-}
 
 // ── Embed fields ──────────────────────────────────────────────────────────────
 
@@ -149,21 +159,15 @@
 
 .fieldRow {
   display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 10px;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 10px 8px;
   border-radius: var(--radius-sm);
   background: var(--glass-tint);
   border: 1px solid var(--line);
-
-  @media (max-width: 576px) {
-    flex-direction: column;
-    align-items: stretch;
-  }
 }
 
 .fieldRowInputs {
-  flex: 1;
   display: grid;
   grid-template-columns: 1fr 2fr;
   gap: 8px;
@@ -174,24 +178,10 @@
   }
 }
 
+// Under the inputs: the "Inline" option on the left, remove on the right
 .fieldActions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  // Centres on the 40px input box: the input row reserves ~21px below the box for its hint line.
-  padding-bottom: 28px;
-  flex-shrink: 0;
-
-  @media (max-width: 576px) {
-    padding-bottom: 0;
-  }
-}
-
-.inlineCheckbox {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-1);
 }

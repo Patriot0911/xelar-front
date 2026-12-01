@@ -1,11 +1,30 @@
 .root {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 12px;
 
+  // Divider between segments: a translucent hairline that fades out at both ends — visible as a section
+  // break, but lighter than a field border, so it never reads as a box.
   & + & {
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
+    padding-top: 20px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        var(--glass-line) 14%,
+        var(--glass-line) 86%,
+        transparent 100%
+      );
+      pointer-events: none;
+    }
   }
 }
 

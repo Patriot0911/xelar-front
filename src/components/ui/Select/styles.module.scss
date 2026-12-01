@@ -26,32 +26,15 @@
     align-items: center;
     gap: 10px;
     padding: 0 12px;
-    @include field.surface;
-    font-size: 13px;
-    color: var(--ink-0);
+    @include field.control;
+    @include field.value-text;
     cursor: pointer;
     user-select: none;
+    // Containing block for the absolutely positioned SelectTrigger (it covers the field to make it clickable).
     position: relative;
 
-    &:hover:not(.controller-select__disabled) {
-      @include field.hover;
-    }
-
-    &:focus-within:not(.controller-select__disabled) {
-      @include field.focus;
-    }
-
-    &__error,
-    &__error:focus-within:not(.controller-select__disabled) {
-      @include field.error;
-    }
-
-    &__disabled {
-      @include field.disabled;
-      cursor: default;
-      input {
-        color: var(--ink-2);
-      }
+    &[data-disabled='true'] input {
+      color: var(--ink-2);
     }
 
     .placeholder {

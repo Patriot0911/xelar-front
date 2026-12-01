@@ -1,6 +1,7 @@
 import { FieldValues, useController, useFormContext } from 'react-hook-form';
 import { IFormInputProps } from './FormInput';
 import Input from '@/components/ui/Input';
+import { getFieldFeedback } from '@/lib/field-feedback';
 
 const FormInput = <T extends FieldValues>({
   name,
@@ -13,17 +14,21 @@ const FormInput = <T extends FieldValues>({
     fieldState: { error, isTouched, isDirty },
   } = useController({ name, control });
 
-  const hasValue = Boolean(field.value);
-  const touched = (isDirty || isTouched) && !error && hasValue;
-  const showError = error && (isSubmitted || isDirty || hasValue);
+  const { showError, showValid } = getFieldFeedback({
+    hasError: Boolean(error),
+    hasValue: Boolean(field.value),
+    isDirty,
+    isTouched,
+    isSubmitted,
+  });
 
   return (
     <Input
       {...props}
       {...field}
       value={field.value ?? ''}
-      touched={touched}
-      error={showError ? error.message : undefined}
+      touched={showValid}
+      error={showError ? error?.message : undefined}
       hideErrorMessage={hideErrorMessage}
     />
   );

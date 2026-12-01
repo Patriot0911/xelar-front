@@ -4,7 +4,7 @@ import { useRef, useState, useEffect, useCallback } from 'react';
 import { useController, useFormContext } from 'react-hook-form';
 import { LuSearch, LuX, LuLoader, LuRadio } from 'react-icons/lu';
 import TwitchAppService from '@/lib/services/twitch-app.service';
-import { cn } from '@/lib/utils';
+import { getFieldFeedback } from '@/lib/field-feedback';
 import type { ITwitchChannelModel } from '@/lib/models/twitch/twitch-channel.model';
 import styles from './styles.module.scss';
 
@@ -18,9 +18,14 @@ interface IStreamerSearchFieldProps {
 
 const StreamerSearchField = ({ initialChannel = null }: IStreamerSearchFieldProps) => {
   const { control, formState: { isSubmitted } } = useFormContext<{ broadcasterId: string }>();
-  const { field, fieldState: { error } } = useController({ name: 'broadcasterId', control });
-  // Same timing as FormInput: no red state before the first submit (the field has no "touched" moment of its own).
-  const showError = Boolean(error && isSubmitted);
+  const { field, fieldState: { error, isDirty, isTouched } } = useController({ name: 'broadcasterId', control });
+  const { showError, state } = getFieldFeedback({
+    hasError: Boolean(error),
+    hasValue: Boolean(field.value),
+    isDirty,
+    isTouched,
+    isSubmitted,
+  });
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<ITwitchChannelModel[]>([]);
@@ -80,6 +85,7 @@ const StreamerSearchField = ({ initialChannel = null }: IStreamerSearchFieldProp
   const handleSelect = (channel: ITwitchChannelModel) => {
     setSelected(channel);
     field.onChange(channel.broadcasterId);
+    field.onBlur(); // picking a result is "leaving" the field — validate it, like FormSelect does
     setQuery('');
     setResults([]);
     setIsOpen(false);
@@ -99,7 +105,7 @@ const StreamerSearchField = ({ initialChannel = null }: IStreamerSearchFieldProp
       </div>
 
       {selected ? (
-        <div className={styles.selectedCard}>
+        <div className={styles.selectedCard} data-state={state}>
           {selected.thumbnailUrl ? (
             <img
               src={selected.thumbnailUrl}
@@ -133,7 +139,11 @@ const StreamerSearchField = ({ initialChannel = null }: IStreamerSearchFieldProp
           </button>
         </div>
       ) : (
-        <div className={cn(styles.inputWrap, showError && styles.inputWrapError)}>
+        <div
+          className={styles.inputWrap}
+          data-state={showError ? 'error' : undefined}
+          data-open={(isOpen && results.length > 0) || undefined}
+        >
           <LuSearch size={14} className={styles.searchIcon} />
           <input
             ref={field.ref}

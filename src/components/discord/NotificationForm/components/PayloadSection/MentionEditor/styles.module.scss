@@ -28,27 +28,10 @@
     display: flex;
     align-items: stretch;
     padding: 10px 12px;
-    @include field.surface;
+    @include field.control;
 
-    &:hover:not(.controller-input__disabled) {
-      @include field.hover;
-    }
-
-    &:focus-within {
-      @include field.focus;
-    }
-
-    &__error,
-    &__error:focus-within {
-      @include field.error;
-    }
-
-    &__disabled {
-      @include field.disabled;
-
-      .editor {
-        color: var(--ink-2);
-      }
+    &[data-disabled='true'] .editor {
+      color: var(--ink-2);
     }
   }
 
@@ -77,10 +60,7 @@
   background: transparent;
   border: 0;
   outline: 0;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: var(--ink-0);
-  letter-spacing: 0.02em;
+  @include field.value-text;
   min-width: 0;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -96,8 +76,7 @@
 
   &:empty::before {
     content: attr(data-placeholder);
-    color: var(--ink-2);
-    letter-spacing: 0.04em;
+    @include field.placeholder;
     pointer-events: none;
   }
 }

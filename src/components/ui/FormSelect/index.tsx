@@ -4,6 +4,7 @@ import { FieldValues, useController, useFormContext } from 'react-hook-form';
 import { ISelectOption } from '@/components/ui/Select/context';
 import { IFormSelectProps } from './FormSelect';
 import Select from '@/components/ui/Select';
+import { getFieldFeedback } from '@/lib/field-feedback';
 
 const FormSelect = <T extends FieldValues, O extends ISelectOption<string, string>>({
   name,
@@ -16,16 +17,26 @@ const FormSelect = <T extends FieldValues, O extends ISelectOption<string, strin
     fieldState: { error, isTouched, isDirty },
   } = useController({ name, control });
 
-  const hasValue = Boolean(field.value);
-  const touched = (isDirty || isTouched) && !error && hasValue;
-  const showError = Boolean(error && (isSubmitted || isDirty || hasValue));
+  const { showError, showValid } = getFieldFeedback({
+    hasError: Boolean(error),
+    hasValue: Boolean(field.value),
+    isDirty,
+    isTouched,
+    isSubmitted,
+  });
+
+  // Picking an option is the select's "leave the field" — mark it touched so it validates and can turn green.
+  const handleChange = (value: string) => {
+    field.onChange(value);
+    field.onBlur();
+  };
 
   return (
     <Select
       {...props}
       value={field.value}
-      onChange={field.onChange}
-      touched={touched}
+      onChange={handleChange}
+      touched={showValid}
       error={showError ? error?.message : undefined}
       hideErrorMessage={hideErrorMessage}
     />

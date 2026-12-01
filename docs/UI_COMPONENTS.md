@@ -80,7 +80,20 @@ Link to an external site (`target="_blank"`), styled as `Button variant="neon-ex
 
 ## Form controls
 
-All form controls share one recipe — `styles/abstracts/_field.scss` (`@use '…/styles/abstracts/field'`): a glass field a little darker than the surface (`--glass-tint`), `--line-strong` border, neon focus (`--focus-border` + `--focus-ring`), error = `--danger-ring` border + soft red ring. Mono caps label in `--ink-1`, optional "Optional" chip, hint, error. **No "touched/valid" highlight** — only focus and error are signalled. Custom fields (search fields, editors) include the same mixins instead of copying values.
+All form controls share one recipe — `styles/abstracts/_field.scss` (`@use '…/styles/abstracts/field'`): a glass field a little darker than the surface (`--glass-tint`), `--line-strong` border, neon focus (`--focus-border` + `--focus-ring`), error = `--danger-ring` border + soft red ring. Mono caps label in `--ink-1`, optional "Optional" chip, hint, error. **Typed / picked values** (inputs, textareas, the message editor, select value and options, search boxes) all use `field.value-text` — `--font-body` 13px, no letter-spacing; mono is for labels and secondary meta (logins, codes) only.
+
+**One state model for every field box** — `@include field.control`, driven by data attributes:
+
+| State | Trigger | Look |
+|---|---|---|
+| idle | — | `--line-strong` border, `--glass-tint` |
+| hover | `:hover` | `--glass-line` border |
+| valid | `data-state="valid"` — changed by the user, not empty, checked (left / submitted), no error | `--ok-ring` (green) border |
+| focus / open | `:focus-within`, `data-open="true"` (a select list or search results are open) | `--focus-border` + `--focus-ring`, deeper tint |
+| error | `data-state="error"` — has an error and was touched / changed / submitted | `--danger-ring` + soft red ring (also while focused) |
+| disabled | `data-disabled="true"` | no border, `--surface` |
+
+Priority: disabled > error > focus / open > valid > hover > idle. The "when" is computed once in `lib/field-feedback.ts` (`getFieldFeedback`) — `FormInput`, `FormSelect`, `FormTextarea`, `MentionEditor` and the notification search fields all use it; a select / search-pick marks the field touched (`field.onBlur()`) so it validates on pick. Custom fields include `field.control` and set the same attributes instead of copying values.
 
 ### `Input` — `ui/Input`
 Controlled-agnostic `<input>` with decoration. Extends native input attributes.
@@ -180,7 +193,7 @@ The shell is a solid raised panel (`--surface-raised` + a faint neon radial and 
 
 Parts:
 - `Modal.ModalHeader` — `category` (eyebrow with a neon dot), `title` (`<h2>`), optional `description`.
-- `Modal.ModalBody` — renders a `<form>`; accepts form attributes (`onSubmit`). `scrollable` caps it at the viewport height and scrolls — use it for long forms.
+- `Modal.ModalBody` — renders a `<form>`; accepts form attributes (`onSubmit`). `scrollable` caps it at the viewport height and scrolls — use it for long forms; it shows scroll shadows at the top / bottom edge while there is more content that way (`hooks/shared/useScrollEdges`, also usable for other scroll areas).
 - `Modal.ModalFooter` — action row: `secondary` Cancel, then the commit (`neon`, or `danger` for destructive). Put a footer `ErrorSummary` (see `NotificationForm`) first — it takes the free space on the left.
 
 `IModalBaseProps` (`isOpen`, `onClose`) is the base for every feature modal's props.

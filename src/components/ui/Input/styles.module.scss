@@ -26,21 +26,7 @@
     gap: 8px;
     min-height: var(--control-height-md);
     padding: 0 12px;
-    @include field.surface;
-
-    &:hover:not(.controller-input__disabled) {
-      @include field.hover;
-    }
-
-    &:focus-within {
-      @include field.focus;
-    }
-
-    // Valid / touched fields get no highlight of their own — only focus and error are signalled.
-    &__error,
-    &__error:focus-within {
-      @include field.error;
-    }
+    @include field.control;
 
     input {
       flex: 1;
@@ -48,10 +34,7 @@
       background: transparent;
       border: 0;
       outline: 0;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      color: var(--ink-0);
-      letter-spacing: 0.02em;
+      @include field.value-text;
       min-width: 0;
 
       &::placeholder {
@@ -59,11 +42,8 @@
       }
     }
 
-    &__disabled {
-      @include field.disabled;
-      input {
-        color: var(--ink-2);
-      }
+    &[data-disabled='true'] input {
+      color: var(--ink-2);
     }
 
     .icon-button {

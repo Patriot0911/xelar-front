@@ -34,13 +34,9 @@ const Input = ({
         )
       }
       <div
-        className={cn(
-          className,
-          styles['controller-input'],
-          touched && styles['controller-input__touched'],
-          hasError && styles['controller-input__error'],
-          props.disabled && styles['controller-input__disabled'],
-        )}
+        className={cn(className, styles['controller-input'])}
+        data-state={hasError ? 'error' : touched ? 'valid' : undefined}
+        data-disabled={props.disabled || undefined}
       >
         <input
           {...props}
