@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { FormProvider, useController, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import Modal from '@/components/ui/Modal';
@@ -13,10 +13,10 @@ import useUpdateWebhookNotificationMutation from '@/hooks/mutations/discord/useU
 import NotificationForm from '../NotificationForm';
 import {
   NOTIFICATION_FORM_BASE_DEFAULTS,
-  buildNotificationPayload,
-  parsePayloadToFormValues,
+  buildPayloadEditorValues,
+  buildSubmitPayload,
 } from '../NotificationForm/notification-payload';
-import { editNotificationSchema, TEditNotificationForm } from './edit-notification.scheme';
+import { buildEditNotificationSchema, TEditNotificationForm } from './edit-notification.scheme';
 import type { IEditNotificationModalProps } from './EditNotificationModal';
 
 
@@ -26,7 +26,7 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
 
   const buildDefaults = (): TEditNotificationForm => ({
     ...NOTIFICATION_FORM_BASE_DEFAULTS,
-    ...parsePayloadToFormValues(notification.messagePayload),
+    ...buildPayloadEditorValues(notification.messagePayload, type),
     channelId: type === 'bot' ? notification.channelId ?? '' : '',
     webhookUrl: '',
     // The form asks "Enabled?" (on = active), the API stores `isDisabled` — inverted both ways.
@@ -34,8 +34,10 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
     gameFilters: notification.gameFilters ?? [],
   });
 
+  const schema = useMemo(() => buildEditNotificationSchema(type), [type]);
+
   const methods = useForm<TEditNotificationForm>({
-    resolver: zodResolver(editNotificationSchema),
+    resolver: zodResolver(schema),
     mode: 'onTouched',
     reValidateMode: 'onChange',
     defaultValues: buildDefaults(),
@@ -59,7 +61,7 @@ const EditNotificationModal = ({ type, notification, guildId, isOpen, onClose }:
   }, [isSuccess]);
 
   const handleSubmit = (data: TEditNotificationForm) => {
-    const payload = buildNotificationPayload(data, type);
+    const payload = buildSubmitPayload(data, type);
 
     if (type === 'bot') {
       botMutation.mutate({

@@ -19,8 +19,8 @@ import type { ITwitchChannelModel } from '@/lib/models/twitch/twitch-channel.mod
 import NotificationForm from '../NotificationForm';
 import {
   NOTIFICATION_FORM_BASE_DEFAULTS,
-  buildNotificationPayload,
-  parsePayloadToFormValues,
+  buildPayloadEditorValues,
+  buildSubmitPayload,
 } from '../NotificationForm/notification-payload';
 import { addNotificationSchema, TAddNotificationForm } from './add-notification.scheme';
 import type { IAddNotificationModalProps } from './AddNotificationModal';
@@ -46,7 +46,7 @@ const buildTemplateValues = ({ type, item }: TGuildNotificationRef): TAddNotific
 
   return {
     ...DEFAULT_VALUES,
-    ...parsePayloadToFormValues(item.messagePayload),
+    ...buildPayloadEditorValues(item.messagePayload, type),
     type,
     broadcasterId: item.streamerEvent?.streamer.broadcasterId ?? '',
     event: isEnumValue(TwitchStreamerEvent, event) ? event : DEFAULT_VALUES.event,
@@ -121,7 +121,7 @@ const AddNotificationModal = ({ guildId, isOpen, onClose, template = null, onCre
   }, [allowsPersonalSubscriptions]);
 
   const handleSubmit = (data: TAddNotificationForm) => {
-    const payload = buildNotificationPayload(data, data.type);
+    const payload = buildSubmitPayload(data, data.type);
     if (data.type === 'bot') {
       botMutation.mutate({
         broadcasterId: data.broadcasterId,

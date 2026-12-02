@@ -1,4 +1,5 @@
 import type { TNotificationFormBase } from './notification-form.scheme';
+import { validatePayloadJson } from './discord-message.schema';
 
 type TNotificationTargetType = 'bot' | 'webhook';
 
@@ -6,6 +7,8 @@ type TPayloadFormValues = Omit<TNotificationFormBase, 'channelId' | 'webhookUrl'
 
 /** Empty message: no content, embed off. */
 export const PAYLOAD_DEFAULT_VALUES: TPayloadFormValues = {
+  editorMode:         'visual',
+  payloadJson:        '',
   content:            '',
   username:           '',
   avatarUrl:          '',
@@ -131,4 +134,96 @@ export const buildNotificationPayload = (
   }
 
   return payload;
+};
+
+/** Pretty JSON for the editor. */
+export const payloadToJson = (payload: unknown): string => JSON.stringify(payload ?? {}, null, 2);
+
+const EMBED_TIMESTAMP_TEMPLATE = '${startedAt}';
+
+const VISUAL_KEYS = {
+  root:   ['content', 'embeds', 'username', 'avatar_url'],
+  embed:  ['title', 'description', 'url', 'color', 'timestamp', 'thumbnail', 'image', 'author', 'footer', 'fields'],
+  author: ['name', 'url', 'icon_url'],
+  footer: ['text', 'icon_url'],
+  media:  ['url'],
+  field:  ['name', 'value', 'inline'],
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  !!value && typeof value === 'object' && !Array.isArray(value);
+
+const extraKeys = (value: Record<string, unknown>, allowed: string[], where: string): string[] =>
+  Object.keys(value)
+    .filter((key) => !allowed.includes(key))
+    .map((key) => `${where}${where ? '.' : ''}${key}`);
+
+/**
+ * What the visual editor can't show for this payload — it would be dropped when the user switches to visual mode
+ * and saves. Empty list = the payload round-trips through the form. Values of the wrong type are left to the
+ * JSON validation; only structure the form has no place for is listed here.
+ */
+export const getVisualEditorLosses = (payload: unknown, type: TNotificationTargetType): string[] => {
+  if (!isRecord(payload)) return [];
+  const losses = extraKeys(payload, VISUAL_KEYS.root, '');
+
+  if (type === 'bot') {
+    if (payload.username !== undefined)   losses.push('username (webhooks only)');
+    if (payload.avatar_url !== undefined) losses.push('avatar_url (webhooks only)');
+  }
+
+  if (!Array.isArray(payload.embeds)) return losses;
+  if (payload.embeds.length > 1) {
+    const extra = payload.embeds.length === 2 ? 'embeds[1]' : `embeds[1]–[${payload.embeds.length - 1}]`;
+    losses.push(`${extra} (only the first embed is editable visually)`);
+  }
+
+  const embed = payload.embeds[0];
+  if (!isRecord(embed)) return losses;
+  losses.push(...extraKeys(embed, VISUAL_KEYS.embed, 'embeds[0]'));
+
+  if (embed.timestamp !== undefined && embed.timestamp !== EMBED_TIMESTAMP_TEMPLATE) {
+    losses.push(`embeds[0].timestamp (the visual editor only uses ${EMBED_TIMESTAMP_TEMPLATE})`);
+  }
+  if (isRecord(embed.author)) {
+    losses.push(...extraKeys(embed.author, VISUAL_KEYS.author, 'embeds[0].author'));
+    if (!embed.author.name && (embed.author.url || embed.author.icon_url)) losses.push('embeds[0].author without a name');
+  }
+  if (isRecord(embed.footer)) {
+    losses.push(...extraKeys(embed.footer, VISUAL_KEYS.footer, 'embeds[0].footer'));
+    if (!embed.footer.text && embed.footer.icon_url) losses.push('embeds[0].footer without text');
+  }
+  (['thumbnail', 'image'] as const).forEach((key) => {
+    const media = embed[key];
+    if (isRecord(media)) losses.push(...extraKeys(media, VISUAL_KEYS.media, `embeds[0].${key}`));
+  });
+  if (Array.isArray(embed.fields)) {
+    embed.fields.forEach((field, idx) => {
+      if (isRecord(field)) losses.push(...extraKeys(field, VISUAL_KEYS.field, `embeds[0].fields[${idx}]`));
+    });
+  }
+
+  return losses;
+};
+
+/**
+ * Message part of the form for a stored payload: the visual fields when the form can represent it,
+ * otherwise JSON mode with the payload as text — so opening and re-saving never drops anything silently.
+ */
+export const buildPayloadEditorValues = (payload: unknown, type: TNotificationTargetType): TPayloadFormValues => {
+  if (getVisualEditorLosses(payload, type).length === 0) return parsePayloadToFormValues(payload);
+  return { ...PAYLOAD_DEFAULT_VALUES, embedFields: [], editorMode: 'json', payloadJson: payloadToJson(payload) };
+};
+
+/** The payload to send: from the JSON editor in JSON mode (call only after the form validated), else from the fields. */
+export const buildSubmitPayload = (
+  data: TPayloadFormValues,
+  type: TNotificationTargetType,
+): Record<string, unknown> => {
+  if (data.editorMode === 'json') {
+    const { payload } = validatePayloadJson(data.payloadJson, type);
+    if (!payload) throw new Error('The payload JSON is invalid');
+    return payload;
+  }
+  return buildNotificationPayload(data, type);
 };

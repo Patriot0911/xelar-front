@@ -185,3 +185,30 @@
   justify-content: space-between;
   gap: 10px;
 }
+
+// ── Editor mode switch: "JSON → visual would drop …" confirmation ─────────────
+
+.lossLead {
+  margin: 0 0 4px;
+}
+
+.lossList {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-0);
+    word-break: break-word;
+  }
+}
+
+.lossActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

@@ -22,7 +22,7 @@ export const addNotificationSchema = notificationFormBaseSchema.extend({
       path: ['webhookUrl'],
     });
   }
-  refineNotificationPayload(data, ctx);
+  refineNotificationPayload(data, ctx, data.type);
 });
 
 export type TAddNotificationForm = z.infer<typeof addNotificationSchema>;

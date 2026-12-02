@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { validatePayloadJson } from './discord-message.schema';
+
+export const PAYLOAD_EDITOR_MODES = ['visual', 'json'] as const;
+export type TPayloadEditorMode = (typeof PAYLOAD_EDITOR_MODES)[number];
 
 const embedFieldSchema = z.object({
   name:   z.string().min(1, 'Field name is required').max(256),
@@ -15,6 +19,9 @@ export const notificationFormBaseSchema = z.object({
   channelId:  z.string().optional(),
   webhookUrl: z.string().optional(),
   gameFilters: z.array(z.string()),
+  // Message editor: the visual fields below, or the raw Discord payload in `payloadJson`. Only the active one is sent.
+  editorMode:  z.enum(PAYLOAD_EDITOR_MODES),
+  payloadJson: z.string(),
   // Payload — base
   content:   z.string().max(2000).optional(),
   // Payload — webhook-only
@@ -40,8 +47,28 @@ export const notificationFormBaseSchema = z.object({
 
 export type TNotificationFormBase = z.infer<typeof notificationFormBaseSchema>;
 
-/** Message rules shared by both forms: some content or an embed, and a non-empty embed. */
-export const refineNotificationPayload = (data: TNotificationFormBase, ctx: z.RefinementCtx) => {
+/**
+ * Message rules shared by both forms. Visual mode: some content or an embed, and a non-empty embed.
+ * JSON mode: the text must be a payload the API accepts for this delivery type (the visual fields are at their
+ * defaults then, so their own rules pass).
+ */
+export const refineNotificationPayload = (
+  data: TNotificationFormBase,
+  ctx: z.RefinementCtx,
+  type: 'bot' | 'webhook',
+) => {
+  if (data.editorMode === 'json') {
+    const { errors } = validatePayloadJson(data.payloadJson, type);
+    if (errors.length > 0) {
+      ctx.addIssue({
+        code: 'custom',
+        message: errors.length === 1 ? errors[0] : `${errors.length} problems in the payload JSON`,
+        path: ['payloadJson'],
+      });
+    }
+    return;
+  }
+
   if (!data.content?.trim() && !data.embedEnabled) {
     ctx.addIssue({
       code: 'custom',

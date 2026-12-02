@@ -39,3 +39,22 @@ export const NOTIFICATION_FORM_SEGMENTS: Record<TNotificationFormSegment, { titl
     description: 'What your community sees when the stream starts.',
   },
 };
+
+/**
+ * `${name}` placeholders the notification worker fills in when the stream starts — keep in sync with
+ * `buildStreamOnlineVars` in `xelar-notify/apps/notification-worker/src/interpolation.ts`.
+ */
+export const NOTIFICATION_TEMPLATE_VARIABLES: { name: string; description: string }[] = [
+  { name: 'streamerName',       description: 'Display name of the streamer' },
+  { name: 'streamerLogin',      description: 'Twitch login (lowercase)' },
+  { name: 'streamTitle',        description: 'Stream title' },
+  { name: 'gameName',           description: 'Game / category name' },
+  { name: 'streamUrl',          description: 'https://twitch.tv/<login>' },
+  { name: 'thumbnailUrl',       description: 'Live preview image, 1280×720' },
+  { name: 'avatarUrl',          description: 'Streamer avatar URL' },
+  { name: 'startedAt',          description: 'Start time, ISO 8601 — use as embed timestamp' },
+  { name: 'startedAtTimestamp', description: 'Start time, unix seconds — for <t:…:R> formatting' },
+  { name: 'streamerId',         description: 'Twitch user id' },
+  { name: 'gameId',             description: 'Twitch category id' },
+  { name: 'streamType',         description: 'Stream type, e.g. "live"' },
+];

@@ -6,10 +6,15 @@ import { LuSearch, LuX, LuLoader } from 'react-icons/lu';
 import TwitchAppService from '@/lib/services/twitch-app.service';
 import useGameNamesQuery from '@/hooks/queries/twitch/useGameNamesQuery';
 import type { ITwitchCategoryModel } from '@/lib/models/twitch/twitch-category.model';
+import PortalDropdown from '@/components/ui/PortalDropdown';
+import useOnClickOutside from '@/hooks/shared/useOnClickOutside';
+import { cn } from '@/lib/utils';
 import styles from './styles.module.scss';
 
 const DEBOUNCE_MS = 350;
 const MIN_LENGTH = 1;
+// Keep in sync with `max-height` of `.dropdown` in styles.module.scss — used to decide whether to open upwards.
+const DROPDOWN_MAX_HEIGHT = 250;
 
 const GameFilterField = () => {
   const { control } = useFormContext<{ gameFilters: string[] }>();
@@ -26,6 +31,10 @@ const GameFilterField = () => {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  // The input box — the results list is aligned to it (not to the whole field with chips and hint).
+  const anchorRef = useRef<HTMLDivElement>(null);
+  // The results list in its portal — counted as "inside" for click-outside.
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const unresolvedIds = useMemo(
     () => selectedIds.filter((id) => !nameCache[id]),
@@ -77,18 +86,14 @@ const GameFilterField = () => {
     };
   }, [query, search]);
 
-  useEffect(() => {
-    const onClickOutside = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', onClickOutside);
-    return () => document.removeEventListener('mousedown', onClickOutside);
-  }, []);
+  const close = useCallback(() => setIsOpen(false), []);
+
+  useOnClickOutside([rootRef, dropdownRef], close);
 
   const handleSelect = (game: ITwitchCategoryModel) => {
-    if (!selectedIds.includes(game.id)) {
+    if (selectedIds.includes(game.id)) {
+      field.onChange(selectedIds.filter((id) => id !== game.id));
+    } else {
       field.onChange([...selectedIds, game.id]);
       setNameCache((prev) => ({ ...prev, [game.id]: game }));
     }
@@ -128,7 +133,12 @@ const GameFilterField = () => {
         </div>
       )}
 
-      <div className={styles.inputWrap} data-open={(isOpen && results.length > 0) || undefined}>
+      <div
+        ref={anchorRef}
+        className={styles.inputWrap}
+        // The list lives in a portal, so focus leaves the field while it's open — keep the focus look.
+        data-open={(isOpen && results.length > 0) || undefined}
+      >
         <LuSearch size={14} className={styles.searchIcon} />
         <input
           className={styles.input}
@@ -141,24 +151,35 @@ const GameFilterField = () => {
         {isLoading && <LuLoader size={14} className={styles.loader} />}
       </div>
 
-      {isOpen && results.length > 0 && (
-        <div className={styles.dropdown}>
-          {results.map((game) => (
-            <button
-              key={game.id}
-              type="button"
-              className={styles.option}
-              disabled={selectedIds.includes(game.id)}
-              onClick={() => handleSelect(game)}
-            >
-              {game.boxArtUrl && (
-                <img src={game.boxArtUrl} alt="" className={styles.optionArt} width={24} height={32} />
-              )}
-              <span className={styles.optionName}>{game.name}</span>
-            </button>
-          ))}
+      <PortalDropdown
+        anchorRef={anchorRef}
+        contentRef={dropdownRef}
+        isOpen={isOpen && results.length > 0}
+        maxHeight={DROPDOWN_MAX_HEIGHT}
+        onScrollOutside={close}
+      >
+        <div className={styles.dropdown} role="listbox" aria-multiselectable>
+          {results.map((game) => {
+            const isSelected = selectedIds.includes(game.id);
+
+            return (
+              <button
+                key={game.id}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                className={cn(styles.option, isSelected && styles['option__selected'])}
+                onClick={() => handleSelect(game)}
+              >
+                {game.boxArtUrl && (
+                  <img src={game.boxArtUrl} alt="" className={styles.optionArt} width={24} height={32} />
+                )}
+                <span className={styles.optionName}>{game.name}</span>
+              </button>
+            );
+          })}
         </div>
-      )}
+      </PortalDropdown>
 
       <span className={styles.hint}>
         Leave empty to send this notification for every game. Add one or more games to only notify when the stream starts under a matching category.

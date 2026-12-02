@@ -4,7 +4,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  position: relative;
 }
 
 .labelRow {
@@ -109,17 +108,37 @@
   animation: spin 0.8s linear infinite;
 }
 
-/* Dropdown */
+/* Dropdown — positioned by PortalDropdown (fixed, in a portal); mirrors ui/Select's SelectArea / SelectOption */
 .dropdown {
-  position: absolute;
-  top: calc(100% - 6px);
-  left: 0;
-  right: 0;
-  z-index: 60;
+  width: 100%;
+  padding: 6px;
   @include field.popover;
   @include field.popover-scrollbar;
-  max-height: 224px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   overflow-y: auto;
+  max-height: 250px;
+
+  animation: dropdown-in 0.15s ease;
+
+  [data-placement='top'] > & {
+    animation-name: dropdown-in-up;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes dropdown-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dropdown-in-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .option {
@@ -127,24 +146,20 @@
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 8px 12px;
+  padding: 6px 10px;
   background: transparent;
-  border: none;
-  cursor: pointer;
+  border: 0;
   text-align: left;
-  transition: background 0.1s;
+  cursor: pointer;
+  @include field.option;
 
-  &:hover:not(:disabled) {
-    background: var(--surface-2);
+  &__selected {
+    @include field.option-selected;
   }
 
-  &:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  & + & {
-    border-top: 1px solid var(--line);
+  &:focus-visible {
+    outline: 2px solid var(--focus-border);
+    outline-offset: -2px;
   }
 }
 
@@ -155,9 +170,6 @@
 }
 
 .optionName {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-0);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

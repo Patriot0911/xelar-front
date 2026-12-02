@@ -10,6 +10,7 @@ export const ERROR_SUMMARY_FIELDS: { name: string; label: string; segment: TErro
   { name: 'channelId',          label: 'Channel',        segment: 'delivery' },
   { name: 'webhookUrl',         label: 'Webhook URL',    segment: 'delivery' },
   { name: 'content',            label: 'Message',        segment: 'message' },
+  { name: 'payloadJson',        label: 'Message JSON',   segment: 'message' },
   { name: 'username',           label: 'Webhook name',   segment: 'message' },
   { name: 'avatarUrl',          label: 'Webhook avatar', segment: 'message' },
   { name: 'embedTitle',         label: 'Embed',          segment: 'message' },
