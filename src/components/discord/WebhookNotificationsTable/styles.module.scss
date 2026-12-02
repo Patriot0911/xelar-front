@@ -29,3 +29,15 @@
   color: var(--ink-3);
   font-size: 12px;
 }
+
+.active {
+  color: var(--status-ok);
+  background: rgba(93, 211, 158, 0.1);
+  border-color: rgba(93, 211, 158, 0.22);
+}
+
+.paused {
+  color: var(--ink-2);
+  background: var(--surface);
+  border-style: dashed;
+}

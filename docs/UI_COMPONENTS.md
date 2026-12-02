@@ -225,10 +225,11 @@ Turns any caught error into an `ErrorState`: title and text by `ApiError.kind`, 
 
 | Prop | Purpose |
 |---|---|
-| `items: IActionsMenuItem[]` | `{ key, label, icon?, description?, variant?: 'default' \| 'danger', disabled?, onSelect }` |
+| `items: IActionsMenuItem[]` | `{ key, label, icon?, description?, variant?: 'default' \| 'danger', disabled?, separatorBefore?, onSelect }` — `icon` is an icon component (rendered at 15px) or an element; `separatorBefore` puts a divider above the item (keep destructive items last, after a divider) |
 | `label?` | Accessible name of the trigger (default "More actions") |
 | `triggerText?` | Text next to the "…" icon; omit for icon-only |
 | `align?` | `'start' \| 'end'` (default `end`) |
+| `size?` | `md` (default): glass 36px trigger for heroes / headers; `sm`: quiet 28px trigger for table rows |
 
 ### `ConfirmModal` — `common/ConfirmModal`
 Ready-made confirmation dialog (`size="sm"`): `title`, `description`, `isOpen`, `isLoading`, `onConfirm`, `onCancel`, `onClose`, `confirmLabel` (default "Confirm"), `confirmVariant` (default `neon`). For anything destructive pass `confirmVariant="danger"` and a verb label ("Delete", "Block user", "Revoke").
@@ -275,7 +276,9 @@ Context-driven table. Configure with props, render with parts.
 |---|---|
 | `columns: ITableColumn<T>[]` | `{ key, title, dataBind?, render?(row, i), width?, align?, className?, hideable?, defaultVisible?, pickerLabel? }` — the last three only matter with `columnsVisibility` |
 | `data: T[]`, `rowKey` | Rows and key (`keyof T` or `(row) => string`) |
-| `actions?: ITableAction<T>[]` | Row action buttons: `{ key, icon, label, variant?, disabled?, onClick(row) }` |
+| `actions?: ITableAction<T>[]` | Row actions: `{ key, icon, label, variant?, disabled?, hidden?(row), separatorBefore?, onClick(row) }`. `hidden` leaves an action out for a row (e.g. Pause vs Resume); `separatorBefore` draws a divider above it in the menu |
+| `actionsVariant?: 'inline' \| 'menu'` | `inline` (default): an icon button per action. `menu`: one "…" `ActionsMenu` (`size="sm"`) per row with every action as an item — use it once a row has more than ~3 actions (notification tables). Clicks in the actions cell, including menu items in the portal, never reach `onRowClick` |
+| `actionsLabel?: (row) => string` | Accessible name of a row's menu trigger, e.g. `Actions for ${name}` (default "More actions") |
 | `isLoading`, `skeletonRows` (default `pageSize`, else 5) | Skeleton rows while loading |
 | `pageSize` | Rows per page of a paginated table — the same value as `TablePagination`'s `pageSize`. Default for `skeletonRows` and `minRows`. |
 | `minRows` (default `pageSize`, else `skeletonRows`) | Height the body always reserves, in rows: a short page is padded with non-interactive filler rows, and the empty / custom-loading state stretches to the same height — so the table never jumps between loading, empty and pages. Every body row is at least `--table-row-height` (49px) tall. |

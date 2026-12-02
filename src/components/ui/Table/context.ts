@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useContext } from 'react';
-import { ITableAction, ITableColumn, ITableColumnsVisibility } from './Table';
+import { ITableAction, ITableColumn, ITableColumnsVisibility, TTableActionsVariant } from './Table';
 
 interface ITableContext<T = unknown> {
   /** Visible columns only. */
@@ -10,6 +10,8 @@ interface ITableContext<T = unknown> {
   /** Width of the trailing cell (row actions and / or the column picker); 0 when there is none. */
   trailingWidth: number;
   actions?: ITableAction<T>[];
+  actionsVariant: TTableActionsVariant;
+  actionsLabel?: (row: T) => string;
   data: T[];
   isLoading: boolean;
   skeletonRows: number;

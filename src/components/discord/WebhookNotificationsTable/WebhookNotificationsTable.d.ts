@@ -16,4 +16,8 @@ export interface IWebhookNotificationsTableProps {
   onDelete: (item: IWebhookNotificationModel) => void;
   /** Adds a "Duplicate" row action that starts a new notification from this one. */
   onDuplicate?: (item: IWebhookNotificationModel) => void;
+  /** Hides "Duplicate" for rows it returns `false` for. */
+  canDuplicate?: (item: IWebhookNotificationModel) => boolean;
+  /** Adds "Pause" / "Resume" row actions (flips `isDisabled` without opening the editor). */
+  onToggleEnabled?: (item: IWebhookNotificationModel) => void;
 };

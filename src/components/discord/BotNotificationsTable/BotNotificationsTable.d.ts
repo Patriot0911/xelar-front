@@ -18,4 +18,8 @@ export interface IBotNotificationsTableProps {
   onDelete: (item: IDiscordBotNotificationModel) => void;
   /** Adds a "Duplicate" row action that starts a new notification from this one. */
   onDuplicate?: (item: IDiscordBotNotificationModel) => void;
+  /** Hides "Duplicate" for rows it returns `false` for. */
+  canDuplicate?: (item: IDiscordBotNotificationModel) => boolean;
+  /** Adds "Pause" / "Resume" row actions (flips `isDisabled` without opening the editor). */
+  onToggleEnabled?: (item: IDiscordBotNotificationModel) => void;
 };

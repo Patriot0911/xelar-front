@@ -10,6 +10,8 @@ export const TableBody = <T,>({ className }: ITableBodyProps) => {
   const {
     columns,
     actions,
+    actionsVariant,
+    actionsLabel,
     trailingWidth,
     data,
     rowKey,
@@ -111,7 +113,7 @@ export const TableBody = <T,>({ className }: ITableBodyProps) => {
             </td>
           ))}
           {actions?.length ? (
-            <TableActionCell actions={actions} row={row} />
+            <TableActionCell actions={actions} row={row} variant={actionsVariant} label={actionsLabel?.(row)} />
           ) : trailingWidth ? <td aria-hidden /> : null}
         </tr>
       ))}

@@ -1,18 +1,18 @@
 'use client';
 
 import { useMemo } from 'react';
-import { LuCopyPlus, LuPencil, LuTrash2 } from 'react-icons/lu';
 import Table from '@/components/ui/Table';
 import TablePagination from '@/components/ui/Table/TablePagination';
-import { ITableAction, ITableColumn } from '@/components/ui/Table/Table';
+import { ITableColumn } from '@/components/ui/Table/Table';
 import { IWebhookNotificationModel } from '@/lib/models/discord';
 import { GUILD_NOTIFICATIONS_PAGE_SIZE } from '@/lib/constants/guild-notifications';
 import { getTwitchEventLabel } from '@/lib/constants/notifications';
 import useTableColumns from '@/hooks/shared/useTableColumns';
-import { formatDate, formatDateTime } from '@/lib/utils';
+import { cn, formatDate, formatDateTime } from '@/lib/utils';
 import StreamerCell from '@/components/discord/StreamerCell';
 import GameFiltersCell from '@/components/discord/GameFiltersCell';
 import GuildCell from '@/components/discord/GuildCell';
+import { buildNotificationRowActions, getNotificationActionsLabel } from '@/components/discord/notification-row-actions';
 import { IWebhookNotificationsTableProps } from './WebhookNotificationsTable';
 
 import styles from './styles.module.scss';
@@ -40,6 +40,14 @@ const getColumns = (showGuild?: boolean): ITableColumn<IWebhookNotificationModel
     key: 'type',
     title: 'Type',
     render: (row) => <span className={styles.status}>{row.type}</span>,
+  },
+  {
+    key: 'status',
+    title: 'Status',
+    render: (row) => {
+      const status = row.isDisabled ? 'paused' : 'active';
+      return <span className={cn(styles.status, styles[status])}>{status}</span>;
+    },
   },
   {
     key: 'games',
@@ -71,22 +79,26 @@ const WebhookNotificationsTable = ({
   onEdit,
   onDelete,
   onDuplicate,
+  canDuplicate,
+  onToggleEnabled,
 }: IWebhookNotificationsTableProps) => {
   const columns = useMemo(() => getColumns(showGuild), [showGuild]);
   const columnsVisibility = useTableColumns(columnsStorageKey, columns);
-  const actions: ITableAction<IWebhookNotificationModel>[] = [
-    ...(onDuplicate
-      ? [{ key: 'duplicate', icon: <LuCopyPlus size={13} />, label: 'Duplicate', variant: 'primary' as const, onClick: onDuplicate }]
-      : []),
-    { key: 'edit', icon: <LuPencil size={13} />, label: 'Edit', variant: 'primary', onClick: onEdit },
-    { key: 'delete', icon: <LuTrash2 size={13} />, label: 'Delete', variant: 'danger', onClick: onDelete },
-  ];
+  const actions = buildNotificationRowActions<IWebhookNotificationModel>({
+    onEdit,
+    onDelete,
+    onDuplicate,
+    canDuplicate,
+    onToggleEnabled,
+  });
 
   return (
     <div className={styles.root}>
       <Table<IWebhookNotificationModel>
         columns={columns}
         actions={actions}
+        actionsVariant="menu"
+        actionsLabel={getNotificationActionsLabel}
         columnsVisibility={columnsVisibility}
         data={data?.items ?? []}
         rowKey="id"

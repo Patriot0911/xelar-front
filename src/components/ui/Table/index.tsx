@@ -11,6 +11,8 @@ import { TableBody } from './TableBody';
 const Table = <T,>({
   columns,
   actions,
+  actionsVariant = 'inline',
+  actionsLabel,
   data,
   rowKey,
   isLoading = false,
@@ -30,10 +32,9 @@ const Table = <T,>({
     [columns, columnsVisibility],
   );
 
-  // Row actions and the column picker share one trailing cell.
-  const trailingWidth = actions?.length
-    ? Math.max(actions.length * 32 + 8, columnsVisibility ? 52 : 0)
-    : (columnsVisibility ? 52 : 0);
+  // Row actions and the column picker share one trailing cell; the actions menu is a single 28px trigger.
+  const actionsWidth = !actions?.length ? 0 : actionsVariant === 'menu' ? 52 : actions.length * 32 + 8;
+  const trailingWidth = Math.max(actionsWidth, columnsVisibility ? 52 : 0);
 
   return (
     <TableContext.Provider
@@ -43,6 +44,8 @@ const Table = <T,>({
         columnsVisibility,
         trailingWidth,
         actions,
+        actionsVariant,
+        actionsLabel,
         data,
         rowKey,
         isLoading,

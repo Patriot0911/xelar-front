@@ -5,12 +5,14 @@ import useMyBotNotificationsQuery from '@/hooks/queries/discord/useMyBotNotifica
 import useMyWebhookNotificationsQuery from '@/hooks/queries/discord/useMyWebhookNotificationsQuery';
 import useDeleteDiscordNotificationMutation from '@/hooks/mutations/discord/useDeleteDiscordNotificationMutation';
 import useDeleteWebhookNotificationMutation from '@/hooks/mutations/discord/useDeleteWebhookNotificationMutation';
+import useToggleNotificationEnabledMutation from '@/hooks/mutations/discord/useToggleNotificationEnabledMutation';
 import useClampPage from '@/hooks/shared/useClampPage';
 import useListSearch from '@/hooks/shared/useListSearch';
 import Tabs from '@/components/ui/Tabs';
 import { TabItem } from '@/components/ui/Tabs/Tabs';
 import SearchInput from '@/components/ui/SearchInput';
 import ListToolbar from '@/components/ui/ListToolbar';
+import AddNotificationModal from '@/components/discord/AddNotificationModal';
 import EditNotificationModal from '@/components/discord/EditNotificationModal';
 import ConfirmModal from '@/components/common/ConfirmModal';
 import BotNotificationsTable from '@/components/discord/BotNotificationsTable';
@@ -20,6 +22,9 @@ import type { TGuildNotificationRef } from '@/lib/models/discord';
 
 import styles from './styles.module.scss';
 
+// A copy is created in the same server; a personal webhook (no server) has nowhere to be copied to.
+const hasServer = (item: { guild?: { discordGuildId: string } | null }) => !!item.guild?.discordGuildId;
+
 /** Every notification the current user created, across servers: search, bot / webhook tabs, pagination. */
 const MyNotificationsView = () => {
   const [activeType, setActiveType] = useState<GuildNotificationType>(GuildNotificationType.Bot);
@@ -27,6 +32,9 @@ const MyNotificationsView = () => {
   const [webhookPage, setWebhookPage] = useState(1);
   const [editTarget, setEditTarget] = useState<TGuildNotificationRef | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TGuildNotificationRef | null>(null);
+  // Kept after close so the modal keeps its copy during the exit animation.
+  const [duplicateTemplate, setDuplicateTemplate] = useState<TGuildNotificationRef | null>(null);
+  const [isDuplicateOpen, setIsDuplicateOpen] = useState(false);
 
   // One search for both tabs; a new term starts both lists from page 1.
   const { value, setValue, search } = useListSearch(() => {
@@ -38,6 +46,7 @@ const MyNotificationsView = () => {
   const webhookQuery = useMyWebhookNotificationsQuery(webhookPage, search);
   const deleteBot = useDeleteDiscordNotificationMutation();
   const deleteWebhook = useDeleteWebhookNotificationMutation();
+  const { toggle: toggleEnabled } = useToggleNotificationEnabledMutation();
 
   useClampPage(botPage, setBotPage, botQuery.data?.items.length);
   useClampPage(webhookPage, setWebhookPage, webhookQuery.data?.items.length);
@@ -49,6 +58,18 @@ const MyNotificationsView = () => {
     { key: GuildNotificationType.Bot, label: GUILD_NOTIFICATION_TYPE_LABELS[GuildNotificationType.Bot], count: botQuery.data?.meta.count },
     { key: GuildNotificationType.Webhook, label: GUILD_NOTIFICATION_TYPE_LABELS[GuildNotificationType.Webhook], count: webhookQuery.data?.meta.count },
   ];
+
+  const openDuplicate = (template: TGuildNotificationRef) => {
+    setDuplicateTemplate(template);
+    setIsDuplicateOpen(true);
+  };
+
+  // Show the tab the copy belongs to, on its first page.
+  const handleCreated = (type: GuildNotificationType) => {
+    setActiveType(type);
+    if (type === GuildNotificationType.Bot) setBotPage(1);
+    else setWebhookPage(1);
+  };
 
   const handleConfirmDelete = () => {
     if (!deleteTarget) return;
@@ -82,6 +103,9 @@ const MyNotificationsView = () => {
             emptyText={emptyText}
             onEdit={(item) => setEditTarget({ type: 'bot', item })}
             onDelete={(item) => setDeleteTarget({ type: 'bot', item })}
+            onDuplicate={(item) => openDuplicate({ type: 'bot', item })}
+            canDuplicate={hasServer}
+            onToggleEnabled={(item) => toggleEnabled({ type: 'bot', item })}
           />
         ) : (
           <WebhookNotificationsTable
@@ -93,9 +117,22 @@ const MyNotificationsView = () => {
             emptyText={emptyText}
             onEdit={(item) => setEditTarget({ type: 'webhook', item })}
             onDelete={(item) => setDeleteTarget({ type: 'webhook', item })}
+            onDuplicate={(item) => openDuplicate({ type: 'webhook', item })}
+            canDuplicate={hasServer}
+            onToggleEnabled={(item) => toggleEnabled({ type: 'webhook', item })}
           />
         )}
       </div>
+
+      {duplicateTemplate && (
+        <AddNotificationModal
+          guildId={duplicateTemplate.item.guild?.discordGuildId ?? ''}
+          template={duplicateTemplate}
+          isOpen={isDuplicateOpen}
+          onClose={() => setIsDuplicateOpen(false)}
+          onCreated={handleCreated}
+        />
+      )}
 
       {editTarget && (
         <EditNotificationModal

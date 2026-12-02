@@ -1,8 +1,8 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { mockApi, notification, openEdit, signIn } from './api-mock';
 
 /**
  * JSON mode of the notification message editor (Edit modal on /dashboard/notifications).
- * Every request goes to the API from the browser, so the whole backend is mocked with `page.route`.
  */
 
 const SIMPLE_PAYLOAD = {
@@ -19,99 +19,14 @@ const MULTI_EMBED_PAYLOAD = {
   ],
 };
 
-const notification = (id: string, messagePayload: unknown) => ({
-  id,
-  channelId: 'chan-1',
-  guildId: 'guild-row',
-  guild: { discordGuildId: 'guild-1' },
-  costType: 'personal',
-  cost: 0,
-  status: 'active',
-  messagePayload,
-  isDisabled: false,
-  gameFilters: [],
-  createdAt: '2026-11-01T10:00:00.000Z',
-  lastSentAt: null,
-  streamerEvent: {
-    event: 'stream.online',
-    streamer: { broadcasterId: 'b1', twitchLogin: id, displayName: `Streamer ${id}`, profileImageUrl: null },
-  },
-});
-
-interface IApiMock {
-  /** Bodies of PATCH requests that updated a bot notification. */
-  patches: Record<string, unknown>[];
-  unmocked: string[];
-}
-
-const mockApi = async (page: Page): Promise<IApiMock> => {
-  const state: IApiMock = { patches: [], unmocked: [] };
-  const ok = (route: Route, data: unknown) =>
-    route.fulfill({ contentType: 'application/json', body: JSON.stringify({ status: true, data }) });
-  const list = (items: unknown[]) => ({ items, meta: { count: items.length } });
-
-  await page.route(/\/api\//, async (route) => {
-    const request = route.request();
-    const { pathname } = new URL(request.url());
-    const method = request.method();
-
-    if (pathname === '/api/auth/me') {
-      return ok(route, {
-        id: 'u1', displayName: 'Tester', discordId: 'd1', twitchLogin: null,
-        allowPersonalSubscriptions: false, balance: 10, roles: [], permissions: [],
-      });
-    }
-    if (pathname === '/api/twitch-notifications/bot' && method === 'GET') {
-      return ok(route, list([notification('simple', SIMPLE_PAYLOAD), notification('multi', MULTI_EMBED_PAYLOAD)]));
-    }
-    if (pathname === '/api/twitch-notifications/webhook' && method === 'GET') return ok(route, list([]));
-    if (/^\/api\/twitch-notifications\/discord\/[^/]+$/.test(pathname) && method === 'PATCH') {
-      state.patches.push(request.postDataJSON() as Record<string, unknown>);
-      return ok(route, {});
-    }
-    if (pathname.endsWith('/channels')) {
-      return ok(route, [{ id: 'chan-1', name: 'general', position: 0, parentId: null, topic: null, type: 0 }]);
-    }
-    if (pathname.endsWith('/roles')) return ok(route, []);
-    if (pathname === '/api/twitch/games') return ok(route, []);
-    if (pathname === '/api/discord/guilds') {
-      return ok(route, [{
-        id: 'guild-1', name: 'Test server', icon: null, banner: null, owner: true, permissions: '8', features: [],
-        memberCount: 10, presenceCount: 2, balance: 0, notificationCount: 2, hasBot: true,
-      }]);
-    }
-
-    state.unmocked.push(`${method} ${pathname}`);
-    return route.fulfill({ status: 404, contentType: 'application/json', body: '{"status":false,"message":"not mocked"}' });
-  });
-
-  return state;
-};
-
-const openEdit = async (page: Page, streamer: string) => {
-  const row = page.getByRole('row').filter({ hasText: `Streamer ${streamer}` });
-  await expect(row).toBeVisible();
-  const edit = row.getByRole('button', { name: 'Edit' });
-  if (await edit.count()) {
-    await edit.click();
-  } else {
-    await row.getByRole('button', { name: /actions/i }).click();
-    await page.getByRole('menuitem', { name: 'Edit' }).click();
-  }
-  const dialog = page.getByRole('dialog');
-  await expect(dialog.getByRole('heading', { name: 'Edit Notification' })).toBeVisible();
-  return dialog;
-};
+const NOTIFICATIONS = [notification('simple', SIMPLE_PAYLOAD), notification('multi', MULTI_EMBED_PAYLOAD)];
 
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    localStorage.setItem('access_token', 'e2e-access');
-    localStorage.setItem('refresh_token', 'e2e-refresh');
-  });
+  await signIn(page);
 });
 
 test('a payload the form can show opens in the visual editor and converts to JSON', async ({ page }) => {
-  const api = await mockApi(page);
+  const api = await mockApi(page, { botNotifications: NOTIFICATIONS });
   await page.goto('/dashboard/notifications');
   const dialog = await openEdit(page, 'simple');
 
@@ -128,7 +43,7 @@ test('a payload the form can show opens in the visual editor and converts to JSO
 });
 
 test('a payload the form cannot show opens in JSON mode and saves unchanged', async ({ page }) => {
-  const api = await mockApi(page);
+  const api = await mockApi(page, { botNotifications: NOTIFICATIONS });
   await page.goto('/dashboard/notifications');
   const dialog = await openEdit(page, 'multi');
 
@@ -144,7 +59,7 @@ test('a payload the form cannot show opens in JSON mode and saves unchanged', as
 });
 
 test('switching JSON → visual asks before dropping what the form cannot show', async ({ page }) => {
-  await mockApi(page);
+  await mockApi(page, { botNotifications: NOTIFICATIONS });
   await page.goto('/dashboard/notifications');
   const dialog = await openEdit(page, 'multi');
 
@@ -167,7 +82,7 @@ test('switching JSON → visual asks before dropping what the form cannot show',
 });
 
 test('invalid JSON is reported with its position and blocks saving', async ({ page }) => {
-  const api = await mockApi(page);
+  const api = await mockApi(page, { botNotifications: NOTIFICATIONS });
   await page.goto('/dashboard/notifications');
   const dialog = await openEdit(page, 'multi');
 
@@ -187,7 +102,7 @@ test('invalid JSON is reported with its position and blocks saving', async ({ pa
 });
 
 test('schema problems are listed per path; variables insert at the cursor', async ({ page }) => {
-  await mockApi(page);
+  await mockApi(page, { botNotifications: NOTIFICATIONS });
   await page.goto('/dashboard/notifications');
   const dialog = await openEdit(page, 'multi');
 
@@ -210,7 +125,7 @@ test('schema problems are listed per path; variables insert at the cursor', asyn
 });
 
 test('JSON editor block', async ({ page }) => {
-  await mockApi(page);
+  await mockApi(page, { botNotifications: NOTIFICATIONS });
   await page.goto('/dashboard/notifications');
   const dialog = await openEdit(page, 'multi');
   await page.addStyleTag({ content: 'nextjs-portal { display: none !important; }' });

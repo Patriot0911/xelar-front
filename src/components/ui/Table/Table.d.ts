@@ -33,8 +33,15 @@ export interface ITableAction<T> {
   label: string;
   variant?: 'danger' | 'primary';
   disabled?: boolean | ((row: T) => boolean);
+  /** Leaves the action out for this row — e.g. "Pause" vs "Resume" depending on the row's state. */
+  hidden?: (row: T) => boolean;
+  /** `actionsVariant="menu"` only: a divider above the item (set destructive actions apart). */
+  separatorBefore?: boolean;
   onClick: (row: T) => void;
 };
+
+/** `inline` — an icon button per action; `menu` — one "more actions" (…) menu with every action as an item. */
+export type TTableActionsVariant = 'inline' | 'menu';
 
 export interface ITablePaginationProps {
   page: number;
@@ -46,6 +53,10 @@ export interface ITablePaginationProps {
 export interface ITableProps<T> {
   columns: ITableColumn<T>[];
   actions?: ITableAction<T>[];
+  /** How row actions are shown. Default `inline`; use `menu` once a row has more than ~3 actions. */
+  actionsVariant?: TTableActionsVariant;
+  /** Accessible name of a row's actions menu, e.g. `Actions for ${row.name}`. Default "More actions". */
+  actionsLabel?: (row: T) => string;
   data: T[];
   rowKey: keyof T | ((row: T) => string);
   isLoading?: boolean;

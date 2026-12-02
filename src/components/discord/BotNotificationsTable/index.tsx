@@ -1,10 +1,9 @@
 'use client';
 
 import { useMemo } from 'react';
-import { LuCopyPlus, LuPencil, LuTrash2 } from 'react-icons/lu';
 import Table from '@/components/ui/Table';
 import TablePagination from '@/components/ui/Table/TablePagination';
-import { ITableAction, ITableColumn } from '@/components/ui/Table/Table';
+import { ITableColumn } from '@/components/ui/Table/Table';
 import { IDiscordBotNotificationModel } from '@/lib/models/discord';
 import { GUILD_NOTIFICATIONS_PAGE_SIZE } from '@/lib/constants/guild-notifications';
 import { getTwitchEventLabel } from '@/lib/constants/notifications';
@@ -14,6 +13,7 @@ import StreamerCell from '@/components/discord/StreamerCell';
 import ChannelCell from '@/components/discord/ChannelCell';
 import GuildCell from '@/components/discord/GuildCell';
 import GameFiltersCell from '@/components/discord/GameFiltersCell';
+import { buildNotificationRowActions, getNotificationActionsLabel } from '@/components/discord/notification-row-actions';
 import { IBotNotificationsTableProps } from './BotNotificationsTable';
 
 import styles from './styles.module.scss';
@@ -45,7 +45,11 @@ const getColumns = (guildId?: string, showGuild?: boolean): ITableColumn<IDiscor
   {
     key: 'status',
     title: 'Status',
-    render: (row) => <span className={cn(styles.status, styles[row.status])}>{row.status}</span>,
+    // A paused notification (switched off by the user) reads "paused" whatever its delivery status is.
+    render: (row) => {
+      const status = row.isDisabled ? 'paused' : row.status;
+      return <span className={cn(styles.status, styles[status])}>{status}</span>;
+    },
   },
   {
     key: 'games',
@@ -78,23 +82,27 @@ const BotNotificationsTable = ({
   onEdit,
   onDelete,
   onDuplicate,
+  canDuplicate,
+  onToggleEnabled,
 }: IBotNotificationsTableProps) => {
   const columns = useMemo(() => getColumns(guildId, showGuild), [guildId, showGuild]);
   const columnsVisibility = useTableColumns(columnsStorageKey, columns);
 
-  const actions: ITableAction<IDiscordBotNotificationModel>[] = [
-    ...(onDuplicate
-      ? [{ key: 'duplicate', icon: <LuCopyPlus size={13} />, label: 'Duplicate', variant: 'primary' as const, onClick: onDuplicate }]
-      : []),
-    { key: 'edit', icon: <LuPencil size={13} />, label: 'Edit', variant: 'primary', onClick: onEdit },
-    { key: 'delete', icon: <LuTrash2 size={13} />, label: 'Delete', variant: 'danger', onClick: onDelete },
-  ];
+  const actions = buildNotificationRowActions<IDiscordBotNotificationModel>({
+    onEdit,
+    onDelete,
+    onDuplicate,
+    canDuplicate,
+    onToggleEnabled,
+  });
 
   return (
     <div className={styles.root}>
       <Table<IDiscordBotNotificationModel>
         columns={columns}
         actions={actions}
+        actionsVariant="menu"
+        actionsLabel={getNotificationActionsLabel}
         columnsVisibility={columnsVisibility}
         data={data?.items ?? []}
         rowKey="id"

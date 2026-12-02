@@ -8,6 +8,7 @@ import useGuildBotNotificationsQuery from '@/hooks/queries/discord/useGuildBotNo
 import useGuildWebhookNotificationsQuery from '@/hooks/queries/discord/useGuildWebhookNotificationsQuery';
 import useDeleteDiscordNotificationMutation from '@/hooks/mutations/discord/useDeleteDiscordNotificationMutation';
 import useDeleteWebhookNotificationMutation from '@/hooks/mutations/discord/useDeleteWebhookNotificationMutation';
+import useToggleNotificationEnabledMutation from '@/hooks/mutations/discord/useToggleNotificationEnabledMutation';
 import Tabs from '@/components/ui/Tabs';
 import { TabItem } from '@/components/ui/Tabs/Tabs';
 import AddNotificationModal from '@/components/discord/AddNotificationModal';
@@ -34,6 +35,7 @@ const GuildNotificationsView = ({ guildId }: IGuildNotificationsViewProps) => {
   const webhookQuery = useGuildWebhookNotificationsQuery(guildId, webhookPage);
   const deleteBot = useDeleteDiscordNotificationMutation();
   const deleteWebhook = useDeleteWebhookNotificationMutation();
+  const { toggle: toggleEnabled } = useToggleNotificationEnabledMutation();
 
   useClampPage(botPage, setBotPage, botQuery.data?.items.length);
   useClampPage(webhookPage, setWebhookPage, webhookQuery.data?.items.length);
@@ -95,6 +97,7 @@ const GuildNotificationsView = ({ guildId }: IGuildNotificationsViewProps) => {
             columnsStorageKey={getGuildNotificationsColumnsKey(guildId, GuildNotificationType.Bot)}
             onEdit={(item) => setEditTarget({ type: 'bot', item })}
             onDelete={(item) => setDeleteTarget({ type: 'bot', item })}
+            onToggleEnabled={(item) => toggleEnabled({ type: 'bot', item })}
             onDuplicate={(item) => openAdd({ type: 'bot', item })}
           />
         ) : (
@@ -106,6 +109,7 @@ const GuildNotificationsView = ({ guildId }: IGuildNotificationsViewProps) => {
             columnsStorageKey={getGuildNotificationsColumnsKey(guildId, GuildNotificationType.Webhook)}
             onEdit={(item) => setEditTarget({ type: 'webhook', item })}
             onDelete={(item) => setDeleteTarget({ type: 'webhook', item })}
+            onToggleEnabled={(item) => toggleEnabled({ type: 'webhook', item })}
             onDuplicate={(item) => openAdd({ type: 'webhook', item })}
           />
         )}

@@ -9,6 +9,8 @@ import { ApiError } from '@/lib/errors';
 
 interface IUpdateWebhookArgs {
   id: string;
+  /** Replaces the default success toast (e.g. "Notification paused" for a quick row action). */
+  successMessage?: string;
   data: IUpdateWebhookNotificationPayload;
 }
 
@@ -17,8 +19,8 @@ const useUpdateWebhookNotificationMutation = () => {
 
   return useMutation<IWebhookNotificationModel, ApiError, IUpdateWebhookArgs>({
     mutationFn: ({ id, data }) => DiscordService.updateWebhookNotification(id, data),
-    onSuccess: () => {
-      toast.success('Webhook notification updated');
+    onSuccess: (_data, { successMessage }) => {
+      toast.success(successMessage ?? 'Webhook notification updated');
       queryClient.invalidateQueries({ queryKey: [DiscordQueryKey.GuildNotifications] });
       queryClient.invalidateQueries({ queryKey: [DiscordQueryKey.MyNotifications] });
     },
